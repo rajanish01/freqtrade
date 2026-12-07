@@ -1,0 +1,60 @@
+{
+  "$schema": "https://schema.freqtrade.io/schema.json",
+  "max_open_trades": 3,
+  "stake_currency": "USDT",
+  "stake_amount": 200,
+  "tradable_balance_ratio": 0.99,
+  "dry_run": true,
+  "dry_run_wallet": 1000,
+  "timeframe": "5m",
+  "trading_mode": "futures",
+  "margin_mode": "isolated",
+  "exchange": {
+    "name": "binance",
+    "pair_whitelist": [
+      "BTC/USDT:USDT",
+      "ETH/USDT:USDT",
+      "SOL/USDT:USDT",
+      "XRP/USDT:USDT",
+      "BNB/USDT:USDT"
+    ],
+    "pair_blacklist": [],
+    "ccxt_config": {},
+    "ccxt_async_config": {}
+  },
+  "pairlists": [
+    { "method": "StaticPairList" }
+  ],
+  "minimal_roi": {
+    "0": 0.05
+  },
+  "stoploss": -0.05,
+  "trailing_stop": false,
+  "unfilledtimeout": {
+    "entry": 10,
+    "exit": 10,
+    "unit": "minutes"
+  },
+  "order_types": {
+    "entry": "limit",
+    "exit": "limit",
+    "stoploss": "market",
+    "emergency_exit": "market",
+    "stoploss_on_exchange": false
+  },
+  "use_exit_signal": true,
+  "exit_profit_only": false,
+  "process_only_new_candles": true,
+  "internals": {
+    "process_throttle_secs": 5
+  },
+  "api_server": {
+    "enabled": false,
+    "listen_ip_address": "127.0.0.1",
+    "listen_port": 8080,
+    "verbosity": "error",
+    "username": "CHANGE_ME",
+    "password": "CHANGE_ME",
+    "ws_token": "CHANGE_ME"
+  }
+}
