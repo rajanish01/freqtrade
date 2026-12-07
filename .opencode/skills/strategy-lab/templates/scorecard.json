@@ -1,0 +1,16 @@
+{
+  "label": "",
+  "score": null,
+  "band": "",
+  "buckets": {},
+  "caps": [],
+  "raw_score_before_caps": null,
+  "metrics": {},
+  "inputs": {
+    "backtest": "",
+    "stability": null,
+    "dryrun": null,
+    "discipline": null
+  },
+  "journal_entry": ""
+}
