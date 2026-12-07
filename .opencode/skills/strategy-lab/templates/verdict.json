@@ -1,0 +1,25 @@
+{
+  "thesis_id": "thesis-YYYYMMDD-slug",
+  "verdict": "kill",
+  "certainty": "no_survivor_in_space",
+  "scope": {
+    "space": "pairs, timeframes, sides, entry/exit, stop, ROI, regime, costs",
+    "windows": "research + validation",
+    "pairs": []
+  },
+  "evidence": {
+    "falsification": "user_data/strategy_lab/<name>/falsification.json",
+    "validation": "",
+    "scorecard": "user_data/strategy_lab/<name>/scorecards/<node>.json",
+    "trials": 0,
+    "dsr": null,
+    "benchmark": "",
+    "funding": null
+  },
+  "reason": "one short paragraph, with numbers",
+  "next_action": "new thesis with a new ID, or stop",
+  "skill_version": "",
+  "scoring_version": "2.0.0",
+  "date": "",
+  "agent": ""
+}
