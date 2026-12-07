@@ -1,16 +1,30 @@
 {
   "label": "",
   "score": null,
+  "potential_score": null,
   "band": "",
   "buckets": {},
-  "caps": [],
-  "raw_score_before_caps": null,
+  "measured": {
+    "edge": true,
+    "safety": true,
+    "stability": false,
+    "proof": true,
+    "real_life": false,
+    "health": false,
+    "discipline": false
+  },
+  "flags": [],
+  "absolute_stops": [],
+  "pattern": {},
+  "raw_score": null,
   "metrics": {},
   "inputs": {
     "backtest": "",
+    "dataset": "research",
     "stability": null,
     "dryrun": null,
-    "discipline": null
+    "discipline": null,
+    "tree": null
   },
   "journal_entry": ""
 }

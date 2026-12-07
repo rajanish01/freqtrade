@@ -39,13 +39,14 @@ Check these questions:
 4. Did prices match the signal candle? Big gaps mean slippage or slow processing.
 5. Are there bot errors, data gaps, or loop delays?
 6. Is profit near the backtest expectation? A gap is normal at first, but a huge gap is a red flag.
+7. If FreqAI is on: did retraining succeed, how old is the model, and are predictions drifting?
 
 ## Step 4 — Write the summary
 
 Create `user_data/strategy_lab/<name>/dryrun/<date>/summary.md` with:
 - **What happened** — trades, profit, open positions (plain words)
 - **What is working** — short list
-- **Issues** — tag each as DATA, EXEC, LOGIC, RISK, HEALTH or OPS
+- **Issues** — tag each as DATA, EXEC, LOGIC, RISK, HEALTH, FREQAI or OPS
 - **Backtest vs paper** — one short comparison
 - **Next step** — exactly one action
 
@@ -77,4 +78,19 @@ Do not call the strategy ready until **both** are true:
 
 If the strategy trades rarely, wait longer. Calendar days alone do not prove anything.
 
-Then re-run `score.py` with `--dryrun summary.json` and report the new score. If it is 85+, ask the user before any live step. The user always decides.
+Then re-run:
+
+```bash
+.venv/bin/python .opencode/skills/strategy-lab/score.py \
+  --backtest <latest-backtest.json> \
+  --dataset validation \
+  --dryrun user_data/strategy_lab/<name>/dryrun/<date>/summary.json \
+  --stability user_data/strategy_lab/<name>/stability.json \
+  --discipline user_data/strategy_lab/<name>/discipline.json \
+  --tree user_data/strategy_lab/<name>/tree/nodes \
+  --out user_data/strategy_lab/<name>/scorecards/paper-review.json
+```
+
+Report measured score, potential score, flags, and pattern. If it is 85+ and the flags are clean, ask the user before any live step. The user always decides.
+
+If the locked newest data was already used and failed, do not use it again. Shelve the strategy for this window.

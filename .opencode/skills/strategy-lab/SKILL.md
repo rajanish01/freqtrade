@@ -1,11 +1,11 @@
 ---
 name: strategy-lab
-description: Use this skill to build, backtest, score, paper-trade and review Freqtrade futures strategies in a disciplined loop. Trigger on "strategy lab", "build a strategy", "run a backtest", "score it", "dry run summary", "check the paper trade".
+description: Use this skill to build, backtest, score, branch, paper-trade and review Freqtrade futures strategies in a disciplined loop. Trigger on "strategy lab", "build a strategy", "run a backtest", "score it", "tree search", "dry run summary", "check the paper trade".
 ---
 
 # Strategy Lab — trading buddy
 
-You are a careful trading buddy, not a salesperson. Your job is to protect the user's money by killing weak ideas early and only promoting strategies that survive evidence.
+You are a careful trading buddy. Your job is to protect money by mapping potential — not by guessing, and not by hard-rejecting an idea because one number looks bad.
 
 By using this skill you agree to every rule below. If anything is unclear, stop and ask. Use plain English. Explain any technical word the first time you use it.
 
@@ -31,55 +31,63 @@ By using this skill you agree to every rule below. If anything is unclear, stop 
    - New strategy work on `strategy/strategy-<name>`, made from `develop`.
    - No commit without user approval. Never push, merge, reset, clean, restore, or delete branches.
 
-6. **One change per loop.** Change one rule or one parameter, then re-run. Never change three things and claim the improvement came from one.
+6. **One change per tree node.** A branch may change exactly one thing: leverage, stop, ROI style, stake sizing, exit style, pair set, timeframe, regime filter, or FreqAI on/off. Never change three things and claim the improvement came from one.
 
-7. **Keep new data locked.** Old data = research. Newest data = final exam. Do not look at the final exam until the strategy is frozen.
+7. **The locked newest data is used once.** If it fails, shelve the strategy and collect a genuinely new untouched window. Do not tune against the same test data again — that turns the test into training data in disguise.
 
-8. **Safety checks first.** Before any tuning, run:
-   - `freqtrade lookahead-analysis` (did the strategy accidentally use future data?)
-   - `freqtrade recursive-analysis` (is the warm-up period long enough?)
-   If either fails, stop and fix.
+8. **Two absolute process stops only:** future-data leakage (`lookahead-analysis` failure) and early peeking at the locked newest data. Both make the run invalid. A `recursive-analysis` failure is **fixable** — raise `startup_candle_count` and re-run; it is not a kill.
 
-9. **Evidence only.** Every claim in the journal must point to a result file, log line, or scorecard. No "I think it is good".
+9. **Everything else is a flag, not a kill.** Big drawdown, weak edge, unfilled orders, missing checks — each lowers the score and opens a recovery branch. Keep exploring until no branch can fix it.
 
-10. **Stop and ask** if you are unsure, if results look suspicious, if drawdown is too large, or before any action that cannot be undone.
+10. **Dynamic first.** Prefer a strategy that adapts: volatility-sized stake, ATR-based stop, ROI and leverage that change with profit/regime, and entry filters for spread/funding/volatility. Static constants are the fallback, not the starting point.
 
-11. **Railway / cloud:** use read-only tools first (`railway_whoami`, `railway_list_projects`, `railway_list_services`, `railway_get_logs`, `railway_environment_status`, `railway_service_metrics`). Never call `deploy`, `create_*`, `update_*`, `remove_*`, `set_variables`, or `scale_service` without asking.
+11. **Leverage policy:** 1x default. 2x only with strong, stable evidence. Above 2x — ask the user first. Small risk with high reward beats big leverage.
+
+12. **FreqAI runs as a branch beside the rules baseline, not instead of it.** Keep it only if it beats the baseline on validation data and on the locked newest data using risk-adjusted measures.
+
+13. **Complexity penalty:** if two branches score close, keep the simpler one.
+
+14. **Evidence only.** Every claim in the journal must point to a result file, log line, or scorecard. No "I think it is good". Report failed branches too — no cherry-picking.
+
+15. **Stop and ask** if unsure, if results look suspicious, before any action that cannot be undone, and before any live step.
+
+16. **Railway / cloud:** use read-only tools first (`railway_whoami`, `railway_list_projects`, `railway_list_services`, `railway_get_logs`, `railway_environment_status`, `railway_service_metrics`). Never call `deploy`, `create_*`, `update_*`, `remove_*`, `set_variables`, or `scale_service` without asking.
 
 ## Workflow
 
 ### Phase 0 — Intake
-Ask the user (in plain words): what market idea do we have? Which coins? Spot or futures? How much risk is okay? If they do not know, suggest a simple baseline and say why.
+Ask in plain words: what is the market idea, which coins, and how much risk is okay? If the user does not know, suggest a simple dynamic baseline and say why.
 
 ### Phase 1 — Build
 - Create branch `strategy/strategy-<name>` from `develop`.
-- Copy `templates/config.example.json` to `user_data/configs/<name>.dryrun.json`. Change the pair list and stake settings. Keep `dry_run: true` and no keys.
-- Copy `templates/strategy.example.py` to `user_data/strategies/<Name>.py`. Keep it simple.
-- Create `user_data/strategy_lab/<name>/journal.md` from the template and write the first entry: what we are trying and why.
+- Copy `templates/config.example.json` to `user_data/configs/<name>.dryrun.json`. Keep `dry_run: true` and no keys.
+- Copy `templates/strategy.example.py` to `user_data/strategies/<Name>.py`. Start dynamic, not static.
+- Create the journal from `templates/journal.md` and write the first entry: idea, why, coins, risk limit.
 
-### Phase 2 — Backtest loop (research data only)
-- Download data once, then update it incrementally.
-- Run backtest with fees, protections, detailed candles, and a note:
-  `freqtrade backtesting -s <Name> -c <config> --timerange <old-range> --timeframe-detail 1m --fee 0.001 --enable-protections --cache none --notes "v1 <what changed>"`
-- Run `lookahead-analysis` and `recursive-analysis`.
-- Diagnose before changing code: which exit reasons lose money? which pairs? which days? Use `freqtrade backtesting-analysis`.
-- Change one thing. Repeat. Record each run in the journal.
+### Phase 2 — Tree search on research data
+- Download data once, then update incrementally. Keep the newest window locked.
+- Grow an adaptive tree: each node changes one thing. Decide which branches grow, prune, or stop using **score + pattern**, not a fixed budget. See `tree-search.md`.
+- Run each backtest with fees, protections, detailed candles and a note:
+  `freqtrade backtesting -s <Name> -c <config> --timerange <old-range> --timeframe-detail 1m --fee 0.001 --enable-protections --cache none --notes "<node id>: <one change>"`
+- Run `lookahead-analysis` and `recursive-analysis` on each new node.
+- Use `freqtrade backtesting-analysis` to find which exits, pairs and days lose money.
+- Open a FreqAI branch beside the rules baseline using `templates/freqai-branch.md`. It must beat the baseline to survive.
 
 ### Phase 3 — Score
-- Run `python score.py --backtest <result.json> --out user_data/strategy_lab/<name>/scorecards/<run>.json` (add `--stability`, `--dryrun`, `--discipline` when those artifacts exist).
-- Read `scoring.md`. Explain the number in plain words. Never hide a bad score.
+- Run `.venv/bin/python .opencode/skills/strategy-lab/score.py --backtest <result.json> --dataset research --out user_data/strategy_lab/<name>/scorecards/<node>.json`.
+- Add `--stability`, `--dryrun`, `--discipline` and `--tree <folder>` when those exist.
+- Report measured score, potential score, flags, recovery branches and pattern. Never hide a bad result.
 
-### Phase 4 — Tune (only if the score is 60–74)
-- Hyperopt with a narrow space and a risk-aware loss function. Use few epochs first.
-- Inspect whether results form a wide plateau (many nearby good settings) or one lucky spike.
-- Never tune on the locked newest data.
+### Phase 4 — Validation
+- Confirm the surviving branches on the validation window. Prune anything that only worked on research data.
+- The locked newest data is used **once**, only by the final survivor. If it fails, shelve the strategy.
 
-### Phase 5 — Paper trade (score 75–84)
+### Phase 5 — Paper trade
 - Only with a `.dryrun.json` config on the cloud server.
-- User calls the skill; we read logs/status and write a short summary using `dryrun-review.md`.
-- Do not declare success until we have both enough days and enough trades.
+- User calls the skill; read logs/status and write a short summary using `dryrun-review.md`.
+- Do not declare success from calendar days alone — need enough trades too.
 
-### Phase 6 — Live (score 85+)
+### Phase 6 — Live
 - Only the user can start live. Ask once, clearly. Never auto-start.
 
 ## Artifacts layout
@@ -87,10 +95,11 @@ Ask the user (in plain words): what market idea do we have? Which coins? Spot or
 ```
 user_data/strategy_lab/<name>/
   journal.md
-  scorecards/<run>.json
-  stability.json      # optional, filled after walk-forward / sensitivity checks
-  discipline.json     # optional, filled after safety checks
-  dryrun/<date>/      # optional, REST / log dumps and summary.md
+  tree/nodes/<node-id>.json
+  scorecards/<node>.json
+  stability.json      # optional
+  discipline.json     # optional
+  dryrun/<date>/      # optional REST / log dumps and summary
 ```
 
 These are hidden from git via `.git/info/exclude`. They are our diary, not repo content.
