@@ -1,6 +1,6 @@
 # Strategy journal — <strategy name>
 
-Plain diary. One line per idea, one section per loop. Never delete old entries.
+Plain diary. One line per idea, one section per tree node. Never delete old entries, including failed branches.
 
 ## Idea
 
@@ -10,23 +10,24 @@ Plain diary. One line per idea, one section per loop. Never delete old entries.
 - **Timeframe:**
 - **Market:** futures / spot
 - **Risk limit:**
+- **Locked newest window:** from ____ to ____
 
-## Runs
+## Tree nodes
 
-### YYYY-MM-DD — v1 — <one thing changed>
+### <node-id> — parent: <parent-id> — <date>
 
-- **What changed:**
-- **Why:**
-- **Data used (train / validation / locked newest):**
+- **One change:**
+- **Why this branch:**
+- **Data used:** research / validation / locked test
 - **Result file:**
 - **Score file:**
+- **Measured score / potential score:**
+- **Flags:**
+- **Pattern:** trend ____, plateau ____
+- **Decision:** grow / prune / keep / stop
 - **What worked:**
 - **What failed:**
 - **Next single change:**
-
-### YYYY-MM-DD — v2 — <one thing changed>
-
-- (copy the block above)
 
 ## Safety checks
 
@@ -34,14 +35,23 @@ Plain diary. One line per idea, one section per loop. Never delete old entries.
 |---|---|---|---|---|
 |  |  |  |  |  |
 
+## Test-set use record
+
+| Date | window | result | decision |
+|---|---|---|---|
+|  |  |  |  |
+
+The locked newest window is used once. If it fails, shelve the strategy and collect a new window.
+
 ## Dry-run reviews
 
-| Date | days | trades | score | main issue | next step |
-|---|---:|---:|---:|---|---|
-|  |  |  |  |  |  |
+| Date | days | trades | measured score | potential | main issue | next step |
+|---|---:|---:|---:|---:|---|---|
+|  |  |  |  |  |  |  |
 
 ## Final decision
 
-- **Status:** research / paper / live / killed
+- **Status:** research / paper / live / shelved
 - **Score at promotion:**
+- **Flags open at promotion:**
 - **Who approved live:**
