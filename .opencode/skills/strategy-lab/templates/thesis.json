@@ -1,0 +1,40 @@
+{
+  "id": "thesis-YYYYMMDD-slug",
+  "name": "",
+  "strategy": "<StrategyClass>",
+  "config": "user_data/configs/<name>.dryrun.json",
+  "created": "",
+  "status": "research",
+  "thesis": "one sentence: what edge are we trying to capture?",
+  "why": "why it might work, in plain words",
+  "pairs": ["BTC/USDT:USDT"],
+  "timeframes": ["1h"],
+  "sides": ["long"],
+  "detail": "5m",
+  "space": {
+    "ema_fast": [21, 50],
+    "ema_slow": [55, 200]
+  },
+  "fixed": {
+    "leverage": 1,
+    "stake_amount": 200,
+    "max_open_trades": 2
+  },
+  "costs": {
+    "fee": 0.001,
+    "stress_fee_multiplier": 2,
+    "funding": true,
+    "slippage_pct": 0.05
+  },
+  "windows": {
+    "research": "20210101-20240630",
+    "validation": "20240701-20251231",
+    "locked": "20260101-20261201"
+  },
+  "kill_criteria": {
+    "min_trades": 50,
+    "max_drawdown": 0.25,
+    "min_pairs_positive_pct": 60,
+    "min_windows_positive_pct": 60
+  }
+}
