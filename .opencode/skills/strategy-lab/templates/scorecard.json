@@ -1,8 +1,13 @@
 {
   "label": "",
   "score": null,
+  "research_score": null,
+  "measured_weight_pct": null,
   "potential_score": null,
   "band": "",
+  "decision": "",
+  "certainty": "",
+  "next_action": "",
   "buckets": {},
   "measured": {
     "edge": true,
@@ -13,6 +18,7 @@
     "health": false,
     "discipline": false
   },
+  "gates": {},
   "flags": [],
   "absolute_stops": [],
   "pattern": {},
@@ -21,10 +27,18 @@
   "inputs": {
     "backtest": "",
     "dataset": "research",
+    "stage": "research",
     "stability": null,
     "dryrun": null,
     "discipline": null,
-    "tree": null
+    "tree": null,
+    "benchmark": null,
+    "meta": null,
+    "trials_file": null
   },
+  "scoring_version": "2.0.0",
+  "skill_version": "",
+  "generated_at": "",
+  "command": "",
   "journal_entry": ""
 }

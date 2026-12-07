@@ -39,6 +39,10 @@ Each branch changes exactly one thing:
 
 Never mix two changes in one node. If you must try a combination, make it a child of a node that already proved one of the changes.
 
+Pair order is not free. Sort the pair whitelist and keep it stable. Reordering pairs changes results (it changes which trade gets the open slot) and must be its own node. Normalize configs before diffing and record the actual diff.
+
+Hyperopt and FreqAI runs are branches too. A hyperopt epoch is not a free trial; log it. A FreqAI retrain is not a free trial; log it.
+
 ## Reading the pattern
 
 After each round, look at:
@@ -52,11 +56,22 @@ After each round, look at:
 ## Grow
 
 Grow a branch when:
-- its score is within 5 points of the best, and
+- its score is within 10% of the best score, or within 2 points when the best is under 20, and
 - at least one nearby setting also works, or the trend is improving, and
 - the reason for the score is understood (not a random spike).
 
-Grow the smallest useful change first. Prefer 1x leverage and better entry/exit logic before adding leverage.
+A fixed 5-point rule is meaningless when the best score is 5.5. Use the relative rule. Grow the smallest useful change first. Prefer 1x leverage and better entry/exit logic before adding leverage.
+
+## Trials and discovery
+
+Every node is a trial. Log it in `trials.json` with `trial_log.py`.
+
+- **Hyperopt** is a discovery tool inside a node, not a node substitute. Every epoch counts as a trial. Re-backtest the chosen parameters with detail, protections and a note. Never hyperopt on validation or the holdout.
+- **FreqAI** is a branch. Every model run and retrain counts. It must beat the rules baseline on validation and the locked window, risk-adjusted.
+- **Sieve** combinations count. Every full-window run counts, and every walk-forward window run counts too. A 200-combination sieve with 6 windows per survivor is up to 1,400 trials. The script writes the total to `trials.json`.
+- The Deflated Sharpe uses the full count. A result that only looks good after ignoring trials is not evidence.
+
+See `freqtrade-toolbox.md` for the command map.
 
 ## Prune
 
@@ -82,9 +97,10 @@ Stopping is a decision, not a budget rule. Write it down with the reason.
 ## Validation and the locked data
 
 - Research nodes use old data.
-- Validation confirms the top 2–3 nodes on a separate older window.
+- Validation confirms the top 1–3 pre-registered nodes on a separate older window.
+- Validation is single-use per thesis. Do not run variants on it. If the thesis fails, kill it.
 - The locked newest window is used **once**, by the final survivor.
-- If it fails, shelve the strategy for this window. Do not tune against it. Collect a new untouched window before trying again.
+- If it fails, kill the thesis for this window. Do not tune against it. Collect a new untouched window before trying again.
 
 ## FreqAI branch
 

@@ -2,15 +2,32 @@
 
 Plain diary. One line per idea, one section per tree node. Never delete old entries, including failed branches.
 
+- **Thesis ID:** `thesis-YYYYMMDD-slug`
+- **Skill version at intake:** (from `VERSION`)
+- **Status:** research / validation / paper / live / killed
+
 ## Idea
 
-- **What we are trying:**
-- **Why we think it might work:**
+- **What we are trying:** one sentence.
+- **Why we think it might work:** one paragraph, in plain words.
 - **Coins:**
 - **Timeframe:**
 - **Market:** futures / spot
-- **Risk limit:**
+- **Risk limit:** leverage, stake, max open trades, stop range.
 - **Locked newest window:** from ____ to ____
+- **Declared space:** link to `thesis.json` (pairs, timeframes, sides, entries, stops, ROI, costs). Written before results.
+
+## Pre-registration (before validation)
+
+Fill this **before** opening validation. No edits after the run starts.
+
+- **Nodes to validate:** (top 1–3)
+- **Expected return:** ____
+- **Expected max drawdown:** ____
+- **Minimum trades:** ____
+- **Pass rule:** (e.g. positive after costs, above BTC, all gates pass)
+- **Shelve rule:** (what result makes this thesis dead)
+- **Date:**
 
 ## Tree nodes
 
@@ -21,7 +38,8 @@ Plain diary. One line per idea, one section per tree node. Never delete old entr
 - **Data used:** research / validation / locked test
 - **Result file:**
 - **Score file:**
-- **Measured score / potential score:**
+- **Measured score / research score / potential score:**
+- **Gates:** (pass / weak / fail / unmeasured)
 - **Flags:**
 - **Pattern:** trend ____, plateau ____
 - **Decision:** grow / prune / keep / stop
@@ -29,19 +47,51 @@ Plain diary. One line per idea, one section per tree node. Never delete old entr
 - **What failed:**
 - **Next single change:**
 
+## Falsification
+
+- **Thesis space:** link to `thesis.json`
+- **Combinations tested:** ____
+- **Survivors:** ____
+- **Best combination:** ____
+- **Best UCB / DSR:** ____
+- **Verdict:** kill / continue / insufficient evidence
+- **Certainty:** no_survivor_in_space / survivor_found / insufficient_evidence
+- **Result file:** `falsification.json`
+
+## Validation (single use)
+
+- **Window:**
+- **Node(s):**
+- **Result:**
+- **Decision:** paper / kill
+- **Note:** this window is now closed for this thesis.
+
+## Locked test (single use)
+
+- **Window:**
+- **Result:**
+- **Decision:** paper / kill
+- **Note:** this window is now closed for this thesis.
+
+## Trials
+
+- **Ledger:** `trials.json`
+- **Total trials:** ____
+- **Breakdown:** backtests ____, hyperopt epochs ____, sieve ____, FreqAI ____
+
 ## Safety checks
 
-| Date | lookahead | recursive | holdout still locked | one change only |
-|---|---|---|---|---|
-|  |  |  |  |  |
+| Date | lookahead | recursive | holdout still locked | one change only | pair order stable | preregistered |
+|---|---|---|---|---|---|---|
+|  |  |  |  |  |  |  |
 
-## Test-set use record
+## Verdict
 
-| Date | window | result | decision |
-|---|---|---|---|
-|  |  |  |  |
-
-The locked newest window is used once. If it fails, shelve the strategy and collect a new window.
+- **File:** `verdict.json`
+- **Verdict:** kill / shelve / promote / paper / live
+- **Certainty:**
+- **Reason (with numbers):**
+- **Appended to `decisions.json`:** yes / no
 
 ## Dry-run reviews
 
@@ -49,9 +99,18 @@ The locked newest window is used once. If it fails, shelve the strategy and coll
 |---|---:|---:|---:|---:|---|---|
 |  |  |  |  |  |  |  |
 
+## Retro
+
+- **File:** `retro.md`
+- **Prediction vs outcome:**
+- **Gate that caught or missed it:**
+- **Skill change:** yes / no
+- **Version bumped to:**
+
 ## Final decision
 
-- **Status:** research / paper / live / shelved
+- **Status:** research / paper / live / killed
 - **Score at promotion:**
-- **Flags open at promotion:**
+- **Gates open at promotion:**
 - **Who approved live:**
+- **Do not reopen:** thesis ID is final.

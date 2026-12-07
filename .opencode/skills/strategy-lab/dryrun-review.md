@@ -84,8 +84,11 @@ Then re-run:
 .venv/bin/python .opencode/skills/strategy-lab/score.py \
   --backtest <latest-backtest.json> \
   --dataset validation \
+  --stage paper \
   --dryrun user_data/strategy_lab/<name>/dryrun/<date>/summary.json \
   --stability user_data/strategy_lab/<name>/stability.json \
+  --benchmark user_data/strategy_lab/<name>/benchmark.json \
+  --trials-file user_data/strategy_lab/<name>/trials.json \
   --discipline user_data/strategy_lab/<name>/discipline.json \
   --tree user_data/strategy_lab/<name>/tree/nodes \
   --out user_data/strategy_lab/<name>/scorecards/paper-review.json
