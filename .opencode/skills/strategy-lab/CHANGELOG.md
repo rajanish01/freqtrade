@@ -2,6 +2,21 @@
 
 The skill version is frozen during a strategy run and recorded in every scorecard and verdict. Changes happen only after a verdict, one change per version, tested against archived artifacts.
 
+## 2.1.0 — 2026-12-10
+
+Trigger: FundingFade verdict (`shelve`, certainty `insufficient_evidence`). Full run record in `user_data/strategy_lab/fundingfade/` (journal, falsification, retro).
+
+### Changed
+- Template pair made loadable by current freqtrade (2026.11): `templates/config.example.json` no longer carries a `protections` block (rejected with ConfigurationError by `deprecated_settings.py`); protections moved to a `protections` property in `templates/strategy.example.py` (same CooldownPeriod / MaxDrawdown / StoplossGuard settings). Template config also gains `entry_pricing`/`exit_pricing` (`price_side: same`, order book top 1) — without them, Binance runs fail with "Ticker pricing not available for Binance."
+
+### Evidence
+- FundingFade run hit both errors before its first backtest: lint `config.protections` warning on the corrected config, and `lookahead-analysis` exit 2 on ticker pricing with the template-derived config.
+- Falsification (0/12 survivors at stress fees on the declared universe, best UCB +0.0047) proved the sieve universe freeze catches pair-set narrowing that stability gates miss — no scoring change was needed.
+
+### Acceptance test
+- Template strategy compiles; template config loads via `freqtrade list-strategies` with no deprecated-settings or ticker-pricing error; `lint.py` on a template-derived config reports 0 errors (the `config.protections` warning is now a known false positive when protections live in the strategy — documented here rather than changed, to keep this to one change).
+- `score.py` replay of the archived FundingFade n003 result (tree snapshot n000–n002, trials 41) reproduces score **11.6** exactly — scoring unchanged.
+
 ## 2.0.0 — 2026-12-08
 
 Trigger: RegimeTrend verdict (`kill`, certainty `failed_validation`). Full case study in `reference/regimetrend-case-study.md`.

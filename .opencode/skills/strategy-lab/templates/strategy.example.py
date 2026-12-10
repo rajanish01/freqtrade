@@ -26,6 +26,32 @@ class TemplateStrategy(IStrategy):
     use_custom_stoploss = True
     use_custom_roi = True
 
+    # Protections live in the strategy (config "protections" is deprecated
+    # and rejected by current freqtrade). Enable with --enable-protections.
+    @property
+    def protections(self):
+        return [
+            {
+                "method": "CooldownPeriod",
+                "stop_duration_candles": 2,
+            },
+            {
+                "method": "MaxDrawdown",
+                "lookback_period_candles": 200,
+                "trade_limit": 20,
+                "stop_duration_candles": 60,
+                "max_allowed_drawdown": 0.20,
+                "calculation_mode": "ratios",
+            },
+            {
+                "method": "StoplossGuard",
+                "lookback_period_candles": 60,
+                "trade_limit": 4,
+                "stop_duration_candles": 30,
+                "only_per_pair": False,
+            },
+        ]
+
     def populate_indicators(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
         dataframe["ema_fast"] = ta.EMA(dataframe, timeperiod=20)
         dataframe["ema_slow"] = ta.EMA(dataframe, timeperiod=50)

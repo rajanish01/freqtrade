@@ -29,6 +29,39 @@
       "skill_version": "1.x",
       "scoring_version": "1.x",
       "date": "2026-12-08"
+    },
+    {
+      "thesis_id": "thesis-20261210-funding-fade",
+      "name": "FundingFade",
+      "verdict": "shelve",
+      "certainty": "insufficient_evidence",
+      "scope": {
+        "thesis": "Fade extreme funding z-scores at price extensions, exit at mean, 1h futures",
+        "pairs": ["BNB/USDT:USDT", "ETH/USDT:USDT", "SOL/USDT:USDT", "XRP/USDT:USDT"],
+        "research": "2021-01-01..2024-06-30",
+        "validation": "2024-07-01..2025-12-31 (never opened)",
+        "locked": "2026-01-01..2026-12-01 (never opened)",
+        "space": "funding_z_entry [1.5,2.0,2.5] x price_z_entry [1.5,2.0] x sides [long-only, both] (12 combos), stress fee 0.0025/side"
+      },
+      "evidence": {
+        "journal": "user_data/strategy_lab/fundingfade/journal.md",
+        "falsification": "user_data/strategy_lab/fundingfade/falsification.json (0/12 survivors, coverage complete)",
+        "best_node": "n003 (research only, 3-pair subset outside declared universe)",
+        "research_return": 0.1226,
+        "validation_return": null,
+        "btc_return": 1.163,
+        "trials": 62,
+        "dsr": 0.0183,
+        "best_ucb": 0.0047,
+        "funding_fees": 27.31,
+        "net_profit": 122.58,
+        "ablation_funding_off_return": -0.8006
+      },
+      "reason": "Falsification at stress costs on the declared 4-pair universe found no survivor in 12 combinations (best s004 -2.31% at stress, UCB +0.0047, DSR 0.018) - a hold/shelve, not a kill, because the UCB bound is not <= 0. Best base-fee node n003 (+12.26%) sits outside the declared universe with SOL/short concentration. Funding ablation (-80.1%) proves the funding filter is the active component. Validation and locked windows never opened.",
+      "next_action": "Stop this thesis. Do not reopen thesis-20261210-funding-fade. Continuation needs a new thesis ID, materially new evidence and fresh windows.",
+      "skill_version": "2.0.0",
+      "scoring_version": "2.0.0",
+      "date": "2026-12-10"
     }
   ]
 }
