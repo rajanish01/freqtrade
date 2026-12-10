@@ -62,6 +62,43 @@
       "skill_version": "2.0.0",
       "scoring_version": "2.0.0",
       "date": "2026-12-10"
+    },
+    {
+      "thesis_id": "thesis-20261210-dual-momentum",
+      "name": "DualMomentum",
+      "verdict": "shelve",
+      "certainty": "insufficient_evidence",
+      "scope": {
+        "space": "lookback_days [30, 60] x min_excess [0.0, 0.05] x regime [SMA200, SMA50/200] = 8 combinations; long-only, 4h, 5 pairs, 1x, 3x ATR core stop, 0.25% stress fee",
+        "windows": "research 2021-01-01..2024-06-30; validation 2024-07-01..2025-12-30 never opened; locked 2026-01-01..2026-12-01 never opened",
+        "pairs": ["BNB/USDT:USDT", "BTC/USDT:USDT", "ETH/USDT:USDT", "SOL/USDT:USDT", "XRP/USDT:USDT"]
+      },
+      "evidence": {
+        "falsification": "user_data/strategy_lab/dualmomentum/falsification.json",
+        "validation": "",
+        "scorecard": "user_data/strategy_lab/dualmomentum/scorecards/n004.json",
+        "secondary_scorecard": "user_data/strategy_lab/dualmomentum/scorecards/n002.json",
+        "trials": 42,
+        "dsr": 0.2634,
+        "best_ucb": 0.0373,
+        "tree_best_score": 13.7,
+        "best_core_stress_return": 0.03096,
+        "best_core_trades": 134,
+        "tree_best_return": 0.13289,
+        "tree_best_trades": 45,
+        "tree_best_p_value": 0.1775,
+        "tree_evidence_return": 0.05125,
+        "tree_evidence_trades": 106,
+        "tree_evidence_dsr": 0.3652,
+        "benchmark": "user_data/strategy_lab/dualmomentum/benchmark-n002.json",
+        "btc_return": 1.142,
+        "funding": -80.07
+      },
+      "reason": "The declared 8-combination space produced 0/8 survivors at 0.25% stress costs. The best core combination (30d, 0% excess, SMA50/200) made +3.10% with 134 trades, UCB +3.73% and DSR 0.263, but only 3/7 walk-forward windows were positive. The best tree branch (no trailing stop, 4 pairs) made +13.29% on 45 trades with p 0.177 and DSR 0.117 after 42 trials; the evidence-backed branch (5x ATR stop) made +5.13% on 106 trades with DSR 0.365. Both are selection-weak, stability-weak and below BTC's +114.2% absolute return. Validation and the locked 2026 window were never opened. This is a hold/shelve, not a kill: the best UCB is not <= 0 and DSR is not < 0.05.",
+      "next_action": "Stop this thesis. Do not reopen thesis-20261210-dual-momentum or reuse its validation window. Continuation needs a new thesis ID, materially new evidence and fresh windows.",
+      "skill_version": "2.1.0",
+      "scoring_version": "2.0.0",
+      "date": "2026-12-10"
     }
   ]
 }
