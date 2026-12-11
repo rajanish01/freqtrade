@@ -2,6 +2,8 @@
 
 The tree is how we explore without fooling ourselves. Each node is one clear attempt. The score and the pattern decide what happens next — not a fixed number of tries.
 
+Branch policy (strict, SKILL.md hard rule 5): run all tree work on `strategy/strategy-<name>`, forked from `skill/strategy-lab`. The branch merges back into `skill/strategy-lab` when the thesis concludes; `develop` only receives a paper-stage pass. `run_node.py` refuses to run on any other branch.
+
 ## Node file format
 
 Save every node as `user_data/strategy_lab/<name>/tree/nodes/<node-id>.json`:

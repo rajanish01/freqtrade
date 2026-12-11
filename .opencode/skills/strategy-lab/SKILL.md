@@ -33,12 +33,14 @@ The skill version is frozen for the whole run and recorded in every artifact. Af
 
 4. **Secrets** go in environment variables (for example `FREQTRADE__EXCHANGE__KEY`) or a private file outside git. Never write keys into the repo.
 
-5. **Branches**
+5. **Branches — strict policy (violating it invalidates the run's provenance)**
    - `stable` = live only.
-   - `develop` = practice / dry run, made from `stable`.
-   - New strategy work on `strategy/strategy-<name>`, made from `develop`.
-   - Skill work on `skill/strategy-lab`, merged into `develop`.
+   - `skill/strategy-lab` = the skill + every concluded strategy record. It is the single fork point.
+   - Every strategy forks from `skill/strategy-lab` onto `strategy/strategy-<name>`. Never fork from `develop`, never fork from another strategy branch.
+   - A strategy branch is merged back into `skill/strategy-lab` when its thesis concludes (verdict written: kill / shelve / promote / paper / live). Lab artifacts stay gitignored; the merge carries `thesis.json`, journal, verdict, and the `decisions.json` entry.
+   - `develop` is touched **only** when a strategy passes to the paper stage: then `skill/strategy-lab` (carrying that strategy's paper-passing record) merges into `develop`.
    - No commit without user approval. Never push, merge, reset, clean, restore, or delete branches without explicit approval.
+   - `run_node.py` and `status.py` check the current branch and stop on a wrong one.
 
 6. **One change per tree node.** A node changes exactly one thing: leverage, stop, ROI style, stake sizing, exit style, pair set, timeframe, regime filter, or FreqAI on/off. Never change three things and claim the improvement came from one.
 
@@ -105,12 +107,15 @@ Context is a budget. Agents with small context windows must stage reading:
 | 0 Intake | `lessons.md`, `decisions.json`, `references/runtime-profile.md` | `reference/regimetrend-case-study.md` |
 | 0.5 Research | `templates/research.md`, prior theses' journals/verdicts (see Phase 0.5) | toolbox §10–11 |
 | 1 Build | `templates/strategy.example.py`, `templates/config.example.json`, `templates/patterns.md`, toolbox §0–2 | `docs/strategy-callbacks.md` in repo |
-| 2 Tree search | `tree-search.md`, toolbox §2, §5, §8 | toolbox §3 (hyperopt), §4 (FreqAI) |
+| 2 Tree search | `tree-search.md`, toolbox §2, §5, §8; `run_node.py --help` | toolbox §3 (hyperopt), §4 (FreqAI); `hyperopt_apply.py --help` |
 | 2.5 Falsification | `kill-protocol.md` (required before running) | `sieve.py --help` |
 | 3 Score | `scoring.md` (required before interpreting a scorecard) | `score.py --help` |
 | 4 Validation | `scoring.md` decision matrix, journal pre-registration | — |
-| 5 Paper trade | `dryrun-review.md` | toolbox §6 |
+| 5 Paper trade | `dryrun-review.md`, `dryrun_collect.py --help` | toolbox §6 |
+| 6 Live | `live-runbook.md` (required) | `lint.py --help` (live mode) |
 | 7 Verdict/retro | `templates/verdict.json`, `templates/retro.md`, `kill-protocol.md` verdict record | — |
+
+Any session, any phase: `status.py --lab user_data/strategy_lab/<name>` re-reads the lab state first. After any skill change: `selfcheck.py` before anything else.
 
 Search large files with `grep -n` before reading them whole. Slice large
 JSON with `jq`/python to the fields you need. See `references/runtime-profile.md`.
@@ -157,7 +162,7 @@ whenever your runtime allows it, and record the work in
   vanishes at our costs, is shelved here — cheaply, before any backtest.
 
 ### Phase 1 — Build
-- Create branch `strategy/strategy-<name>` from `develop`.
+- Create branch `strategy/strategy-<name>` from `skill/strategy-lab` (strict fork point, hard rule 5). If you are on any other branch, stop and switch first.
 - Copy `templates/config.example.json` to `user_data/configs/<name>.dryrun.json`. Keep `dry_run: true`, no keys. Protections live in the strategy `protections` property — current freqtrade rejects a config protections block (see toolbox traps). Keep `pair_whitelist` sorted; keep config `stoploss`/`minimal_roi` equal to the strategy values or remove the duplicates.
 - Copy `templates/strategy.example.py` to `user_data/strategies/<Name>.py`. Start dynamic, not static. Building blocks (short side, funding filter, regime filter): `templates/patterns.md`.
 - Create the journal from `templates/journal.md` and write the first entry: thesis ID, idea, why, coins, risk limit.
@@ -167,7 +172,8 @@ whenever your runtime allows it, and record the work in
 - Download data once, then update incrementally. Keep the newest window locked.
 - Confirm the detail timeframe exists for every pair before backtesting. If it does not, download it or drop it from the command — do not silently ignore it.
 - Grow an adaptive tree: each node changes one thing. Decide grow / prune / stop using **score + pattern**, not a fixed budget. See `tree-search.md`.
-- Run each backtest with fees, protections, detail candles and a note (canonical form — same as the cheat sheet; `--export trades` is required for funding/DSR scoring):
+- Run each node with `run_node.py` (lint → canonical backtest → lookahead → score → trials → node file; raw form below for reference). It refuses to run on a wrong branch (hard rule 5) and stops the node on lookahead failure.
+- Canonical backtest form (what `run_node.py` runs; `--export trades` is required for funding/DSR scoring):
   `.venv/bin/freqtrade backtesting -s <Name> -c <config> --timerange <old-range> --timeframe-detail <detail> --fee 0.001 --enable-protections --cache none --export trades --backtest-directory user_data/strategy_lab/<name>/backtests --breakdown year month --notes "<node id>: <one change>"`
 - Run `lookahead-analysis` and `recursive-analysis` on each new node.
 - Use `.venv/bin/freqtrade backtesting-analysis` to find which exits, pairs and days lose money. (Bare `freqtrade` may not be on PATH in this repo — always use `.venv/bin/freqtrade`.)
@@ -202,22 +208,106 @@ whenever your runtime allows it, and record the work in
 - User calls the skill; read logs/status and write a short summary using `dryrun-review.md`.
 - Do not declare success from calendar days alone — need enough trades too.
 - Paper-stage gates must pass before asking about live.
+- When the paper gates pass (score >= 85, all gates pass): that is the paper-stage pass. With user approval, merge `skill/strategy-lab` into `develop` (hard rule 5) — `develop` receives nothing else from strategy work.
 
 ### Phase 6 — Live
 - Only the user can start live. Ask once, clearly. Never auto-start.
-- Use the go-live checklist in `templates/retro.md` / `dryrun-review.md`; record the user's yes.
+- Follow `live-runbook.md` exactly: `.live.json` config (lint `--live`, 0 errors), keys in env vars only, recorded user approval, then the start/monitor/stop steps.
 
 ### Phase 7 — Verdict and retro
 - Write `verdict.json` from `templates/verdict.json`: verdict, certainty, scope, evidence, skill version.
-- Append it to `decisions.json` (the permanent ledger).
+- Append it to `decisions.json` (the permanent ledger) **on `skill/strategy-lab`**, not only on the strategy branch. `selfcheck.py` fails if a lab verdict is missing from the ledger — the CrossFundingCarry run was stranded this way once already.
+- With user approval, merge `strategy/strategy-<name>` back into `skill/strategy-lab` (commit the lab record + ledger entry first). The branch is concluded at the merge; do not delete it without explicit approval.
+- **Only if the verdict is `paper` or better**: with user approval, merge `skill/strategy-lab` into `develop`.
 - Write the retro from `templates/retro.md`: what was predicted, what happened, which gate caught or missed it, one proposed change.
 - If a skill change is needed: one change, `CHANGELOG.md`, version bump, acceptance test. Then stop. Do not start the next strategy in the same run.
 
 ## Commands cheat sheet
 
+Prefer the agent-facing scripts; the raw freqtrade forms below are what they run.
+
 ```bash
+# one tree node, end to end (lint, backtest, lookahead, score, trials, node file)
+.venv/bin/python .opencode/skills/strategy-lab/run_node.py \
+  --lab user_data/strategy_lab/<name> --parent <parent-id> --change "<one change>"
+.venv/bin/python .opencode/skills/strategy-lab/run_node.py \
+  --lab user_data/strategy_lab/<name> --parent n003 --dataset validation \
+  --change "same settings, validation window"
+
+# where does this lab stand? (any agent, any session)
+.venv/bin/python .opencode/skills/strategy-lab/status.py --lab user_data/strategy_lab/<name>
+
 # readiness
 .venv/bin/python .opencode/skills/strategy-lab/lint.py --config user_data/configs/<name>.dryrun.json --strategy user_data/strategies/<Name>.py --detail 5m
+.venv/bin/python .opencode/skills/strategy-lab/lint.py --config user_data/configs/<name>.live.json --live --detail 5m   # Phase 6 only
+
+# raw backtest (what run_node.py runs; always with a note; --export trades is required for funding/DSR scoring)
+.venv/bin/freqtrade backtesting -s <Name> -c user_data/configs/<name>.dryrun.json \
+  --timerange <range> --timeframe-detail <detail> --fee 0.001 \
+  --enable-protections --cache none --export trades \
+  --backtest-directory user_data/strategy_lab/<name>/backtests \
+  --breakdown year month --notes "<node>: <one change>"
+
+# log every run (run_node.py does this automatically for nodes)
+.venv/bin/python .opencode/skills/strategy-lab/trial_log.py add \
+  --lab user_data/strategy_lab/<name> --id <node> --kind backtest \
+  --result-file <result.json> --sharpe <value> --note "<one change>"
+
+# lookahead and warm-up checks (run by run_node.py per node)
+.venv/bin/freqtrade lookahead-analysis -s <Name> -c <config> --timerange <range> \
+  --timeframe-detail <detail> --fee 0.001 --minimum-trade-amount 20
+.venv/bin/freqtrade recursive-analysis -s <Name> -c <config> --timerange <range> \
+  --startup-candle 199 499 999 1999
+
+# hyperopt (discovery only; never on validation/holdout)
+.venv/bin/freqtrade hyperopt -s <Name> -c <config> --timerange <research-range> \
+  --timeframe-detail <detail> --fee 0.001 --enable-protections \
+  --spaces buy sell -e 100 --min-trades 50 --random-state 42 \
+  --hyperopt-loss SharpeHyperOptLossDaily --print-all --print-json -j -1
+
+# bake a hyperopt winner into one node (re-backtest, score, log)
+.venv/bin/python .opencode/skills/strategy-lab/hyperopt_apply.py \
+  --lab user_data/strategy_lab/<name> --parent n004 --strategy <Name> \
+  --hyperopt-filename <pickle> --epochs 100 --space buy
+
+# stability, benchmark, funding (estimate windows first with --dry-run; see runtime-profile §4)
+.venv/bin/python .opencode/skills/strategy-lab/walkforward.py \
+  --config user_data/configs/<name>.dryrun.json --strategy <Name> \
+  --timerange <research-range> --window-months 6 --detail <detail> --fee 0.001 \
+  --out user_data/strategy_lab/<name>/stability.json \
+  --benchmark-out user_data/strategy_lab/<name>/benchmark.json
+
+# falsification, before validation
+.venv/bin/python .opencode/skills/strategy-lab/sieve.py \
+  --thesis user_data/strategy_lab/<name>/thesis.json \
+  --out user_data/strategy_lab/<name>/falsification.json
+
+# score and decide
+.venv/bin/python .opencode/skills/strategy-lab/score.py --backtest <result.json> \
+  --dataset research --tree user_data/strategy_lab/<name>/tree/nodes \
+  --trials-file user_data/strategy_lab/<name>/trials.json \
+  --stability user_data/strategy_lab/<name>/stability.json \
+  --benchmark user_data/strategy_lab/<name>/benchmark.json \
+  --discipline user_data/strategy_lab/<name>/discipline.json \
+  --detail <detail> \
+  --out user_data/strategy_lab/<name>/scorecards/<node>.json
+
+# paper stage: measure the bot, then score it (no hand-transcribed numbers)
+.venv/bin/python .opencode/skills/strategy-lab/dryrun_collect.py \
+  --lab user_data/strategy_lab/<name> --base-url http://127.0.0.1:8080 \
+  --username $FT_USERNAME --password $FT_PASSWORD --backtest <final-backtest.json>
+.venv/bin/python .opencode/skills/strategy-lab/score.py --backtest <final-backtest.json> \
+  --dataset validation --stage paper --dryrun user_data/strategy_lab/<name>/dryrun/<date>/summary.json \
+  --stability user_data/strategy_lab/<name>/stability.json \
+  --benchmark user_data/strategy_lab/<name>/benchmark.json \
+  --trials-file user_data/strategy_lab/<name>/trials.json \
+  --discipline user_data/strategy_lab/<name>/discipline.json \
+  --tree user_data/strategy_lab/<name>/tree/nodes \
+  --out user_data/strategy_lab/<name>/scorecards/paper-review.json
+
+# skill self-test: replays, template lint, ledger, references
+.venv/bin/python .opencode/skills/strategy-lab/selfcheck.py
+```
 
 # backtest (always with a note; --export trades required for funding/DSR scoring)
 .venv/bin/freqtrade backtesting -s <Name> -c user_data/configs/<name>.dryrun.json \
@@ -285,7 +375,7 @@ user_data/strategy_lab/<name>/
   dryrun/<date>/       # REST / log dumps and summary
 ```
 
-The lab artifacts are hidden from git via `.git/info/exclude`. The permanent, committed knowledge is:
+The lab artifacts are hidden from git via `.git/info/exclude`. Branch policy (strict, hard rule 5): strategy branches fork from `skill/strategy-lab`, merge back into `skill/strategy-lab` when the thesis concludes, and only reach `develop` after a paper-stage pass. The permanent, committed knowledge is:
 - `.opencode/skills/strategy-lab/decisions.json` — every thesis verdict.
 - `.opencode/skills/strategy-lab/reference/regimetrend-case-study.md` — the first run's summary and learnings.
 - `.opencode/skills/strategy-lab/lessons.md` — general lessons.

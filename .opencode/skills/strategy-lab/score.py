@@ -9,6 +9,7 @@ Usage:
                   [--stability PATH] [--dryrun PATH] [--discipline PATH]
                   [--tree DIR] [--benchmark PATH] [--meta PATH]
                   [--detail 5m] [--trials N] [--trial-sharpes PATH]
+                  [--benchmark-family directional|market_neutral]
                   [--out PATH] [--label NAME]
 """
 from __future__ import annotations
@@ -23,7 +24,9 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-SCORING_VERSION = "2.0.0"
+SCORING_VERSION = "2.1.0"
+
+BENCHMARK_FAMILIES = ("directional", "market_neutral")
 
 
 def skill_version() -> str:
@@ -299,7 +302,11 @@ def trial_stats(
             sources.append(source)
 
     if trials_file_path:
-        raw_trials = json.loads(Path(trials_file_path).read_text(encoding="utf-8"))
+        ledger = Path(trials_file_path)
+        if not ledger.exists():
+            raw_trials: list[Any] = []
+        else:
+            raw_trials = json.loads(ledger.read_text(encoding="utf-8"))
         if isinstance(raw_trials, dict):
             raw_trials = raw_trials.get("trials", [])
         if not isinstance(raw_trials, list):
@@ -741,6 +748,7 @@ def build_gates(
     benchmark: dict[str, Any],
     plateau_ok: bool | None,
     detail_requested: str | None,
+    benchmark_family: str = "directional",
 ) -> dict[str, dict[str, Any]]:
     gates: dict[str, dict[str, Any]] = {}
 
@@ -803,6 +811,29 @@ def build_gates(
         calmar = bt["calmar"]
         if btc_return is None or btc_calmar is None:
             gates["benchmark"] = gate("unmeasured", "benchmark missing BTC fields")
+        elif benchmark_family == "market_neutral":
+            # A dollar-neutral book cannot beat BTC's absolute return in a bull
+            # year, so the directional legs are the wrong bar. Market-neutral
+            # theses must beat cash (return > 0) and match BTC's risk-adjusted
+            # return (Calmar >= BTC Calmar). Evidence: thesis-20261210-cross-
+            # funding-carry shelved with +17.9% / Calmar 1.35 vs BTC Calmar
+            # 1.13 while "weak" on absolute return.
+            ret_ok = ret > 0.0
+            calmar_ok = calmar >= float(btc_calmar)
+            detail = (
+                f"market-neutral: strategy {ret:.1%} vs cash 0.0%; "
+                f"Calmar {calmar:.2f} vs BTC {float(btc_calmar):.2f}"
+            )
+            if ret_ok and calmar_ok:
+                gates["benchmark"] = gate("pass", detail)
+            elif ret_ok or calmar_ok:
+                gates["benchmark"] = gate("weak", detail, ["improve risk-adjusted return"])
+            else:
+                gates["benchmark"] = gate(
+                    "fail",
+                    detail,
+                    ["change the thesis", "explain why exposure is better"],
+                )
         else:
             ret_ok = ret >= float(btc_return)
             calmar_ok = calmar >= float(btc_calmar)
@@ -850,10 +881,21 @@ def build_gates(
             and corr is True
             and plateau_ok is True
         )
+        corr_detail = corr
+        corr_max = stability.get("correlation_max")
+        corr_pairs = stability.get("correlation_pairs")
+        if corr_max is not None:
+            # Context only: the 0.80 threshold is unchanged. A 5-pair
+            # universe is structurally near 0.8; a wider pair set is the
+            # honest fix, not a lower bar.
+            corr_detail = f"{corr} (max {float(corr_max):.3f}"
+            if corr_pairs is not None:
+                corr_detail += f", {corr_pairs} pairs measured"
+            corr_detail += ")"
         detail = (
             f"windows {wf if wf is not None else 'n/a'}, "
             f"pairs {pairs if pairs is not None else 'n/a'}, "
-            f"fee2x {fee_double}, corr {corr}, plateau {plateau_ok}"
+            f"fee2x {fee_double}, corr {corr_detail}, plateau {plateau_ok}"
         )
         if fail:
             gates["stability"] = gate(
@@ -1276,6 +1318,7 @@ def main() -> None:
     ap.add_argument("--benchmark")
     ap.add_argument("--meta")
     ap.add_argument("--detail")
+    ap.add_argument("--benchmark-family", choices=sorted(BENCHMARK_FAMILIES), default=None)
     ap.add_argument("--trials", type=int)
     ap.add_argument("--trial-sharpes")
     ap.add_argument("--trials-file")
@@ -1290,6 +1333,13 @@ def main() -> None:
     discipline = load(args.discipline)
     meta = find_meta_dict(args.meta, args.backtest)
     benchmark = load_benchmark(args.benchmark, args.backtest)
+    # Precedence: explicit CLI flag > field in benchmark.json > directional
+    # (default keeps every archived directional replay byte-identical).
+    if args.benchmark_family:
+        benchmark_family = args.benchmark_family
+    else:
+        candidate = str(benchmark.get("benchmark_family") or "directional")
+        benchmark_family = candidate if candidate in BENCHMARK_FAMILIES else "directional"
 
     trials_file = args.trials_file
     if not trials_file and args.tree:
@@ -1340,6 +1390,7 @@ def main() -> None:
         benchmark,
         plateau_ok,
         args.detail,
+        benchmark_family,
     )
     absolute, flags = find_flags(bt, dry, measured, gates)
 
@@ -1397,6 +1448,7 @@ def main() -> None:
         "pattern": tree,
         "raw_score": round(raw_total, 1),
         "metrics": bt,
+        "benchmark_family": benchmark_family,
         "inputs": {
             "backtest": args.backtest,
             "dataset": args.dataset,
@@ -1408,6 +1460,7 @@ def main() -> None:
             "benchmark": args.benchmark,
             "meta": args.meta,
             "trials_file": trials_file,
+            "benchmark_family": benchmark_family,
         },
         "scoring_version": SCORING_VERSION,
         "skill_version": skill_version(),

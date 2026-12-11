@@ -566,7 +566,7 @@ def window_check(combo: dict[str, Any], criteria: dict[str, Any]) -> list[str]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--thesis", required=True)
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out", help="falsification.json to write (not needed with --dry-run)")
     ap.add_argument("--config")
     ap.add_argument("--strategy-file")
     ap.add_argument("--strategy-path", default="user_data/strategies")
@@ -593,8 +593,10 @@ def main() -> None:
     if not thesis_path.exists():
         raise SystemExit(f"thesis not found: {thesis_path}")
     thesis = load_json(thesis_path)
-    out_path = Path(args.out)
-    lab = out_path.parent
+    if not args.out and not args.dry_run:
+        raise SystemExit("--out is required unless --dry-run is given")
+    out_path = Path(args.out) if args.out else None
+    lab = out_path.parent if out_path else thesis_path.parent
 
     strategy = str(thesis.get("strategy") or "")
     config_path = Path(args.config or thesis.get("config") or "")

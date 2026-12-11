@@ -10,6 +10,7 @@ Usage:
           [--strategy user_data/strategies/<Name>.py] [--detail 5m] \
           [--result <backtest.json|zip>] [--node tree/nodes/n001.json] \
           [--thesis thesis.json] [--capabilities] [--json-out PATH]
+  lint.py --config user_data/configs/<name>.live.json --live [--thesis thesis.json]
 
 Exit codes: 0 = clean, 1 = warnings, 2 = errors.
 """
@@ -20,8 +21,14 @@ import importlib.util
 import json
 import re
 import zipfile
+from datetime import date
 from pathlib import Path
 from typing import Any
+
+try:
+    import pandas as pd
+except ImportError:  # pragma: no cover - pandas is a freqtrade dependency
+    pd = None
 
 SKILL_DIR = Path(__file__).resolve().parent
 SECRET_KEYS = {"key", "secret", "password", "token", "api_key", "secret_key", "apikey"}
@@ -136,7 +143,10 @@ def check_data(config: dict[str, Any], detail: str | None, report: Report) -> No
             )
 
 
-def check_config(config: dict[str, Any], path: Path, report: Report) -> None:
+def check_config(config: dict[str, Any], path: Path, report: Report, live: bool = False) -> None:
+    if live:
+        check_live_config(config, path, report)
+        return
     if not path.name.endswith(".dryrun.json"):
         report.error("config.name", "config filename must end in .dryrun.json")
     if config.get("dry_run") is not True:
@@ -196,6 +206,150 @@ def check_config(config: dict[str, Any], path: Path, report: Report) -> None:
         report.warn("config.timeout", "unfilledtimeout missing", "set entry/exit timeouts")
     if config.get("trading_mode") == "futures" and "margin_mode" not in config:
         report.error("config.margin", "futures config needs margin_mode")
+
+
+def check_live_config(config: dict[str, Any], path: Path, report: Report) -> None:
+    """Live mode: the mirror of the dry-run rules. A live config is `.live.json`,
+    dry_run false, keyless (env vars only), bounded stake/leverage, and only
+    reachable after an explicit user approval recorded in the journal."""
+    if not path.name.endswith(".live.json"):
+        report.error(
+            "config.name",
+            "live config filename must end in .live.json",
+            "rename to <name>.live.json; dry-run configs stay .dryrun.json",
+        )
+    if config.get("dry_run") is not False:
+        report.error(
+            "config.dry_run",
+            "live config must set dry_run: false",
+            "set dry_run: false (it is the real-money switch)",
+        )
+    else:
+        report.ok("config.dry_run", "live mode declared")
+    if "dry_run_wallet" in config:
+        report.error(
+            "config.dry_run_wallet",
+            "live config must not set dry_run_wallet",
+            "remove dry_run_wallet; live uses the real exchange balance",
+        )
+    secrets = walk_secrets(config)
+    for where, _value in secrets:
+        report.error(
+            "config.secret",
+            f"secret-looking value in {where}",
+            "keys belong in env vars (e.g. FREQTRADE__EXCHANGE__KEY), never in the repo",
+        )
+    if not secrets:
+        report.ok("config.secrets", "no secrets in config")
+    futures = config.get("trading_mode") == "futures"
+    if futures and "margin_mode" not in config:
+        report.error("config.margin", "futures config needs margin_mode")
+    if config.get("stake_amount") in ("unlimited", "Unlimited"):
+        report.error("config.stake", "stake_amount is unlimited", "set a fixed or bounded stake")
+    max_leverage = float(config.get("max_leverage") or 1.0)
+    if max_leverage > 1.0:
+        report.warn(
+            "config.leverage",
+            f"max_leverage {max_leverage} > 1x",
+            "skill rule 13: 1x default; above 2x needs the user first",
+        )
+    report.warn(
+        "live.approval",
+        "live trading needs an explicit user yes recorded in the journal",
+        "record the approval and date in user_data/strategy_lab/<name>/journal.md",
+    )
+
+
+def feather_range(path: Path) -> tuple[date, date] | None:
+    """First and last candle date in a feather file (pandas optional)."""
+    if pd is None:
+        return None
+    try:
+        frame = pd.read_feather(path, columns=["date"])
+    except (OSError, ValueError, KeyError):
+        return None
+    if frame.empty:
+        return None
+    return frame["date"].min().date(), frame["date"].max().date()
+
+
+def check_windows(thesis: dict[str, Any], config: dict[str, Any] | None,
+                  report: Report) -> None:
+    """Declared windows must be fresh (locked at/after intake, long enough to be
+    decisive) and actually covered by the data on disk."""
+    created = str(thesis.get("created") or "")
+    windows = thesis.get("windows", {})
+
+    def parse_range(value: Any) -> tuple[date, date] | None:
+        match = re.fullmatch(r"(\d{8})-(\d{8})", str(value or ""))
+        if not match:
+            return None
+        return (date(int(match.group(1)[:4]), int(match.group(1)[4:6]), int(match.group(1)[6:])),
+                date(int(match.group(2)[:4]), int(match.group(2)[4:6]), int(match.group(2)[6:])))
+
+    ranges = {name: parse_range(windows.get(name)) for name in ("research", "validation", "locked")}
+    for name, value in ranges.items():
+        if windows.get(name) and value is None:
+            report.error("thesis.window_format", f"{name} window {windows[name]!r} is not YYYYMMDD-YYYYMMDD")
+
+    locked = ranges["locked"]
+    if locked:
+        if (locked[1] - locked[0]).days < 60:
+            report.warn(
+                "thesis.locked_short",
+                f"locked window spans {(locked[1] - locked[0]).days} days (< 60)",
+                "a short holdout cannot confirm anything; extend it or wait for more data",
+            )
+        intake = None
+        if created:
+            digits = re.sub(r"\D", "", created)
+            if len(digits) >= 8:
+                intake = date(int(digits[:4]), int(digits[4:6]), int(digits[6:8]))
+        if intake and locked[0] < intake:
+            report.error(
+                "thesis.locked_stale",
+                f"locked window starts {locked[0]} before intake {intake}",
+                "the locked window must start at/after intake (templates/thesis.json windows_note)",
+            )
+
+    if not config or pd is None:
+        if pd is None:
+            report.warn("thesis.coverage", "pandas unavailable; data coverage not checked")
+        return
+    exchange = str(config.get("exchange", {}).get("name", ""))
+    mode = str(config.get("trading_mode", "spot"))
+    timeframe = str(config.get("timeframe", ""))
+    detail = str(thesis.get("detail") or "")
+    pairs = list(thesis.get("pairs", [])) or list(config.get("exchange", {}).get("pair_whitelist", []))
+    datadir = Path("user_data/data") / exchange / ("futures" if mode == "futures" else "")
+    gaps: list[str] = []
+    for name, value in ranges.items():
+        if not value:
+            continue
+        for pair in pairs:
+            base = pair.replace("/", "_").replace(":", "_")
+            for tf, label in [(timeframe, "base"), (detail, "detail")]:
+                if not tf:
+                    continue
+                path = datadir / f"{base}-{tf}-futures.feather"
+                if not path.exists():
+                    path = datadir / f"{base}-{tf}.feather"
+                if not path.exists():
+                    continue  # check_data() already reports missing files
+                span = feather_range(path)
+                if span is None:
+                    continue
+                if span[0] > value[0] or span[1] < value[1]:
+                    gaps.append(f"{pair} {tf} ({label}) {span[0]}..{span[1]} vs window {name} {value[0]}..{value[1]}")
+    if gaps:
+        report.warn(
+            "thesis.data_coverage",
+            f"data does not fully cover the declared windows: {'; '.join(gaps[:4])}"
+            + (" ..." if len(gaps) > 4 else ""),
+            "download the missing range or move the window; a partially covered window is insufficient evidence",
+        )
+    else:
+        report.ok("thesis.data_coverage", "declared windows are covered by the data on disk")
 
 
 def check_strategy(path: Path, report: Report) -> None:
@@ -384,7 +538,7 @@ def check_node(node_path: Path, report: Report) -> None:
         )
 
 
-def check_thesis(path: Path, report: Report) -> None:
+def check_thesis(path: Path, report: Report, config: dict[str, Any] | None = None) -> None:
     thesis = load_json(path)
     thesis_id = str(thesis.get("id") or "")
     if not thesis_id.startswith("thesis-"):
@@ -418,6 +572,7 @@ def check_thesis(path: Path, report: Report) -> None:
                     f"thesis {thesis_id} is already in the decisions ledger",
                     "a new idea needs a new thesis ID",
                 )
+    check_windows(thesis, config, report)
     report.ok("thesis.file", f"thesis {thesis_id} loaded")
 
 
@@ -449,16 +604,19 @@ def main() -> None:
     ap.add_argument("--node")
     ap.add_argument("--thesis")
     ap.add_argument("--capabilities", action="store_true")
+    ap.add_argument("--live", action="store_true",
+                    help="lint a real-money config (.live.json) instead of a dry-run config")
     ap.add_argument("--json-out")
     args = ap.parse_args()
 
     report = Report()
     config_path = Path(args.config)
+    config: dict[str, Any] | None = None
     if not config_path.exists():
         report.error("config.missing", f"config not found: {config_path}")
     else:
         config = load_json(config_path)
-        check_config(config, config_path, report)
+        check_config(config, config_path, report, args.live)
         check_data(config, args.detail, report)
 
     if args.strategy:
@@ -468,7 +626,7 @@ def main() -> None:
     if args.node:
         check_node(Path(args.node), report)
     if args.thesis:
-        check_thesis(Path(args.thesis), report)
+        check_thesis(Path(args.thesis), report, config)
     if args.capabilities:
         check_capabilities(report)
 

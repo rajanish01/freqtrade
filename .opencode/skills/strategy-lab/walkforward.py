@@ -437,6 +437,12 @@ def main() -> None:
         "fee_double_profit": double["profit_total"],
         "correlation_max": corr.get("correlation_max"),
         "correlation_ok": corr.get("correlation_ok"),
+        # Reporting context only: the 0.80 pass/fail threshold is unchanged.
+        # Five liquid majors are structurally ~0.8 correlated, so a small
+        # universe can fail this gate through universe size alone — the
+        # honest fix is a wider declared pair set, not a lower bar.
+        "correlation_pairs": corr.get("pairs"),
+        "correlation_threshold": 0.80,
         "plateau_ok": None,
         "full": full,
         "benchmark": str(bench_path),
@@ -454,6 +460,15 @@ def main() -> None:
         f"corr {corr.get('correlation_max')}"
     )
     print(f"BTC {bench['btc_return']}, equal-weight {bench['equal_weight_return']}")
+    corr_note = (
+        f" ({corr.get('pairs')} pairs measured)"
+        if corr.get("pairs") is not None
+        else ""
+    )
+    print(
+        f"correlation context: max {corr.get('correlation_max')} "
+        f"against threshold 0.80{corr_note}"
+    )
     print(f"saved: {out_path}")
     print(f"saved: {bench_path}")
 

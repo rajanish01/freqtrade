@@ -7,6 +7,8 @@
   "status": "research",
   "thesis": "one sentence: what edge are we trying to capture?",
   "why": "why it might work, in plain words",
+  "benchmark_family": "directional",
+  "benchmark_family_note": "directional = the strategy must be compared with BTC buy-and-hold (return and Calmar). market_neutral = a dollar-neutral book cannot beat BTC absolute return in a bull year; it must beat cash (return > 0) and match BTC Calmar. Declared before any result.",
   "pairs": ["BTC/USDT:USDT"],
   "timeframes": ["1h"],
   "sides": ["long"],
@@ -31,7 +33,7 @@
     "validation": "20240701-20251231",
     "locked": "20260101-20261201"
   },
-  "windows_note": "Template dates are the RegimeTrend example only. At intake declare fresh windows for THIS thesis: locked must start at/after intake and stay untouched until its single use; validation must not overlap locked. Never copy dates blindly.",
+  "windows_note": "Template dates are the RegimeTrend example only. At intake declare fresh windows for THIS thesis: locked must start at/after intake and span at least ~60 days; validation must not overlap locked. lint.py --thesis checks both. Never copy dates blindly.",
   "kill_criteria": {
     "min_trades": 50,
     "max_drawdown": 0.25,

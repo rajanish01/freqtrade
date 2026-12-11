@@ -48,7 +48,7 @@ If any combination survives, the verdict is **not** a kill. It becomes a branch 
 
 ## Verdict record
 
-Write `verdict.json` from `templates/verdict.json` and append it to `decisions.json`.
+Write `verdict.json` from `templates/verdict.json` and append it to `decisions.json` **on `skill/strategy-lab`** (every strategy forks from there and merges back there — hard rule 5). Then merge `strategy/strategy-<name>` back into `skill/strategy-lab` with user approval. `develop` is only touched after a paper-stage pass.
 
 - `thesis_id`: the ID from `thesis.json`.
 - `verdict`: `kill`, `shelve`, `promote`, `paper` or `live`.

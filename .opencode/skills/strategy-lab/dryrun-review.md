@@ -2,10 +2,9 @@
 
 The user calls the skill. We do not run in the background. We give a short, honest summary.
 
-## Step 0 — Local bot (use first when the bot runs on this machine)
+## Step 0 — Local bot (the fallback when the bot runs on this machine)
 
-If the dry-run bot runs locally (the usual case for this lab), skip the
-cloud entirely:
+If the dry-run bot runs locally, skip the cloud entirely:
 
 ```bash
 .venv/bin/freqtrade trade -c user_data/configs/<name>.dryrun.json --strategy <Name>
@@ -16,12 +15,12 @@ Then read the same REST endpoints from Step 2 on localhost (default
 `http://127.0.0.1:8080` when `api_server` is enabled in the config;
 template config ships it disabled — enable with a non-placeholder
 username/password/token first, never commit real credentials).
-Continue at Step 2. Only use Step 1 (Railway) when the user actually
-runs the bot on Railway and has linked the project.
+Continue at Step 2.
 
-## Step 1 — Check the cloud connection (read-only, Railway only if linked)
+## Step 1 — Cloud bot (this lab's configured host: Railway)
 
-Use Railway MCP through `execute` with `tools["railway"]`. Start with:
+The paper trade runs on Railway (user decision, 2026-12-12). Use Railway MCP
+through `execute` with `tools["railway"]`. Start read-only with:
 - `railway_whoami`
 - `railway_list_projects`
 - `railway_list_services` (needs a project; if none is linked, say so and stop)
@@ -33,19 +32,22 @@ If there is no project yet, say: "No Railway project is linked. We will link it 
 
 ## Step 2 — Get the bot's own numbers
 
-If the bot's REST API is enabled, read these endpoints (via `freqtrade-client` or HTTP):
-- `/ping` — is it alive?
-- `/health` — did the last loop run?
-- `/status` — open trades
-- `/profit` — closed profit
-- `/trades` — trade history
-- `/entries`, `/exits`, `/mix_tags` — which signals win or lose
-- `/daily`, `/weekly`, `/monthly`
-- `/logs` — errors
-- `/whitelist`, `/blacklist`
-- `/balance`
+Use `dryrun_collect.py` — it reads the endpoints, saves raw JSON into
+`user_data/strategy_lab/<name>/dryrun/<date>/raw/`, and generates
+`summary.json` (fill rate, unfilled rate, profit match, errors, loop lag) with
+no hand-transcribed numbers. Never print secrets.
 
-Save raw JSON into `user_data/strategy_lab/<name>/dryrun/<date>/`. Never print secrets.
+```bash
+.venv/bin/python .opencode/skills/strategy-lab/dryrun_collect.py \
+  --lab user_data/strategy_lab/<name> \
+  --base-url https://<railway-service-domain> --username $FT_USERNAME \
+  --password $FT_PASSWORD --backtest <final-backtest.json>
+```
+
+What it reads (for the human checks in Step 3): `/ping` alive? `/health` last
+loop run? `/status` open trades, `/profit` closed profit, `/trades` history,
+`/entries` `/exits` `/mix_tags` which signals win or lose, `/daily` `/weekly`
+`/monthly`, `/logs` errors, `/balance`.
 
 ## Step 3 — Compare with the backtest
 
@@ -112,5 +114,9 @@ Then re-run:
 ```
 
 Report measured score, potential score, flags, and pattern. If it is 85+ and the flags are clean, ask the user before any live step. The user always decides.
+
+A paper-stage pass is also the branch event (strict policy, hard rule 5): with
+user approval, merge `skill/strategy-lab` into `develop`. Nothing else from
+strategy work reaches `develop`.
 
 If the locked newest data was already used and failed, do not use it again. Shelve the strategy for this window.

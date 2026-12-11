@@ -121,7 +121,7 @@ Gates are binary or three-state. They are reported in `gates` with `status` (`pa
 | recursive | `recursive_check` true | — | false (fixable) | no record |
 | holdout | `holdout_locked` true | — | false or `holdout_peeked` true | no record |
 | selection | DSR >= 0.95 | DSR 0.05–0.95 | DSR < 0.05 | no trials or no DSR |
-| benchmark | return >= BTC and Calmar >= BTC | one of the two | both below BTC | no `benchmark.json` |
+| benchmark | `directional`: return >= BTC and Calmar >= BTC. `market_neutral`: return > 0 (beats cash) and Calmar >= BTC | one of the two | both below the bar | no `benchmark.json` |
 | stability | wf >= 60, pairs >= 60, fee_double true, correlation_ok true, plateau true | any measured item below pass but not fail | wf < 30 or pairs < 30 or fee_double false or correlation_ok false or plateau false | no stability file and no tree |
 | funding | drag <= 25% | drag 25–50% | drag > 50% | funding absent or strategy not profitable |
 | execution | detail timeframe used and notes present | one of the two | neither | no result meta |
@@ -129,7 +129,33 @@ Gates are binary or three-state. They are reported in `gates` with `status` (`pa
 
 Funding drag = `abs(sum(funding_fees)) / net profit` when funding is a cost and net profit is positive. Funding rebates pass. If the strategy is not profitable, funding is unmeasured because it is not the cause.
 
+### Benchmark family (`benchmark_family`, scoring 2.1.0)
+
+A dollar-neutral book (for example funding carry, long one leg short another)
+cannot beat BTC's absolute return in a bull year, so the directional legs are
+the wrong bar and follow the thesis everywhere as a false "weak". Declared in
+`thesis.json` before any result; passed to `score.py` with
+`--benchmark-family` (run_node.py does it automatically):
+
+- `directional` (default): pass = return >= BTC **and** Calmar >= BTC. Every
+  archived replay uses this; the default keeps them byte-identical.
+- `market_neutral`: pass = return > 0 (beats cash) **and** Calmar >= BTC. It
+  keeps the risk-adjusted bar and drops the absolute-return leg that a neutral
+  book can never satisfy.
+
+Evidence for the change: thesis-20261210-cross-funding-carry (shelved 2026-12-11)
+made +17.9% with Calmar 1.35 vs BTC Calmar 1.13 and was marked benchmark-weak
+only on absolute return. The same scorecard now passes the benchmark gate under
+`market_neutral` while its real blockers (correlation 0.814 > 0.80 with 5 pairs,
+selection weak, paper unmeasured) still hold it.
+
 A `recursive` failure is fixable: raise `startup_candle_count`, re-run, and record the fix. It does not invalidate the run.
+
+The correlation check inside the stability gate is fixed at 0.80. Five liquid
+majors are structurally ~0.8 correlated, so a small universe can fail the gate
+through universe size alone — `walkforward.py` reports `correlation_pairs` and
+`score.py` shows it as context. The honest fix is a wider declared pair set (a
+declared axis), not a lower threshold.
 
 ## Absolute stops
 

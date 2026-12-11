@@ -148,6 +148,8 @@ freqtrade hyperopt-show -n <epoch> --print-json
 
 **Trial accounting:** every epoch is a trial. Log the run in `trials.json` with `kind: "hyperopt"`, `count: <epochs>`, and the best Sharpe if available. `score.py` uses the count in the Deflated Sharpe. A 100-epoch hyperopt is 100 trials, not one.
 
+**Materializing a winner:** `hyperopt_apply.py --lab <lab> --parent <node> --strategy <Name> --hyperopt-filename <pickle> --epochs 100 --space buy` bakes the winning buy/sell params into `<Name>H<node>.py` and runs the full node pipeline (lint, backtest, lookahead, score, trials). It prints the `trial_log.py` command for the epochs themselves — log them.
+
 ## 4. FreqAI
 
 FreqAI is a **branch** beside the rules baseline, not a replacement. The baseline is the benchmark.
@@ -234,13 +236,19 @@ freqtrade show-config -c <config>
 freqtrade test-pairlist -c <config>
 ```
 
-- Dry-run is `dry_run: true`; no keys.
-- REST endpoints used by `dryrun-review.md`: `/ping`, `/health`, `/status`, `/profit`, `/trades`, `/entries`, `/exits`, `/mix_tags`, `/daily`, `/weekly`, `/monthly`, `/logs`, `/whitelist`, `/blacklist`, `/balance`.
-- Live needs a fresh, explicit yes from the user. Never auto-start.
+- Dry-run is `dry_run: true`; no keys; config name ends `.dryrun.json`.
+- Live is a separate `<name>.live.json` config (`dry_run: false`, keys via env
+  vars only), gated by `lint.py --live` and `live-runbook.md`. Live needs a
+  fresh, explicit yes from the user, recorded in the journal. Never auto-start.
+- Paper/live measurement is automated by `dryrun_collect.py` (REST →
+  `summary.json`); REST endpoints it reads: `/ping`, `/health`, `/status`,
+  `/profit`, `/trades`, `/logs`, `/balance`.
 
 ## 7. Legacy and traps
 
 - **Bare `freqtrade` may not be on PATH.** Always use `.venv/bin/freqtrade` and `.venv/bin/python` in this repo.
+- **freqtrade 2026.11 does not create `--backtest-directory`.** If the directory does not exist, the result is silently written as `<dirname>-<timestamp>.zip` into the *parent* directory. `run_node.py` creates it first; if you run the raw command, `mkdir -p` the directory yourself.
+- **`--timeframe-detail` must be strictly smaller than the strategy timeframe.** A 5m strategy needs 1m detail (and 1m data for every pair). `run_node.py` checks this before running.
 - **Config `protections` block is rejected by current freqtrade** (`deprecated_settings`). Protections belong in the strategy `protections` property. If lint ever suggests adding them to the config, that lint is stale — trust this trap list and the template.
 - **Binance ticker pricing.** Without `entry_pricing`/`exit_pricing` (`price_side: same`, order book top 1, as in `templates/config.example.json`), Binance runs fail with "Ticker pricing not available for Binance." Keep those blocks in every config derived from the template.
 - `freqtrade edge` is legacy. Do not build a new thesis on it.

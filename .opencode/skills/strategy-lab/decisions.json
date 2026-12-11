@@ -99,6 +99,34 @@
       "skill_version": "2.1.0",
       "scoring_version": "2.0.0",
       "date": "2026-12-10"
+    },
+    {
+      "thesis_id": "thesis-20261210-cross-funding-carry",
+      "name": "CrossFundingCarry",
+      "verdict": "shelve",
+      "certainty": "insufficient_evidence",
+      "scope": {
+        "space": "funding_lookback_days [3, 7] x selection [1-vs-1, 2-vs-2] x inverse_vol [false, true], can_short true = 8 combinations; 1h futures, 5m detail, 1x per leg, 200 USDT stake, weekly rebalance, no trailing stop, 0.1% base fee, 0.25% stress fee + funding",
+        "windows": "research 2021-01-01..2023-12-31; validation 2024-07-01..2025-12-31 (opened once for the 3 pre-registered survivors); locked 2026-01-01..2026-11-30 never opened",
+        "pairs": ["BNB/USDT:USDT", "BTC/USDT:USDT", "ETH/USDT:USDT", "SOL/USDT:USDT", "XRP/USDT:USDT"]
+      },
+      "evidence": {
+        "falsification": "user_data/strategy_lab/crossfundingcarry/falsification.json (3/8 survivors, coverage complete, best s003 stress return +41.36%, UCB +0.0195, DSR 0.744)",
+        "validation": "user_data/strategy_lab/crossfundingcarry/validation/results/ (s001 +11.50%, s003 +17.94%, s005 +3.40%)",
+        "scorecard": "user_data/strategy_lab/crossfundingcarry/scorecards/s003.validation.stability.json",
+        "trials": 47,
+        "dsr": 0.7439,
+        "benchmark": "user_data/strategy_lab/crossfundingcarry/benchmark-validation.json (BTC +39.23%, Calmar 1.13)",
+        "funding": 15.74,
+        "stability": "user_data/strategy_lab/crossfundingcarry/stability-s003.json (4/6 windows positive, pairs 60%, fee2x ok, correlation 0.814 > 0.80)"
+      },
+      "reason": "Falsification found 3 of 8 declared combinations alive at 0.25% stress costs; the 1-vs-1 construction fixed the 43.75% bumpy ride of the 2-vs-2 root. Validation was positive for all three pre-registered nodes (best s003 +17.94% on 114 trades, 13.30% max drawdown, profit factor 1.17, +15.74 USDT funding rebate). Promotion is nevertheless blocked by the gates: stability fails on pair correlation 0.814 against the 0.80 limit, benchmark is weak (17.9% versus BTC 39.2%), and selection is weak after 47 recorded trials. The locked newest window was never opened. This is a shelve for insufficient evidence, not a kill: a survivor exists and validation did not fail.",
+      "next_action": "Stop this thesis. Do not reopen thesis-20261210-cross-funding-carry or reuse its validation/locked windows. A continuation needs a new thesis ID, materially new evidence (for example a declared pair-set change to fix correlation) and fresh windows.",
+      "skill_version": "2.1.0",
+      "scoring_version": "2.0.0",
+      "date": "2026-12-11",
+      "agent": "strategy-lab",
+      "ledger_note": "Repaired into this branch's ledger on 2026-12-12 by v2.4.0 work: the verdict existed only on strategy/strategy-crossfundingcarry while its journal claimed it was appended. Content is byte-identical to that branch's decisions.json entry and to user_data/strategy_lab/crossfundingcarry/verdict.json."
     }
   ]
 }

@@ -5,6 +5,7 @@ Plain diary. One line per idea, one section per tree node. Never delete old entr
 - **Thesis ID:** `thesis-YYYYMMDD-slug`
 - **Skill version at intake:** (from `VERSION`)
 - **Status:** research / validation / paper / live / killed
+- **Branch:** `strategy/strategy-<name>` — forked from `skill/strategy-lab` (hard rule 5; merge back at the verdict; `develop` only on a paper-stage pass)
 
 ## Idea
 
@@ -16,6 +17,7 @@ Plain diary. One line per idea, one section per tree node. Never delete old entr
 - **Risk limit:** leverage, stake, max open trades, stop range.
 - **Locked newest window:** from ____ to ____
 - **Declared space:** link to `thesis.json` (pairs, timeframes, sides, entries, stops, ROI, costs). Written before results.
+- **Benchmark family:** directional / market_neutral (from `thesis.json`; market_neutral for dollar-neutral books — see scoring.md).
 - **Runtime profile:** RAM/cores/disk measured, agent context budget, compute caps for this run (see `references/runtime-profile.md`).
 
 ## Prior runs — anti-patterns to avoid (Phase 0)

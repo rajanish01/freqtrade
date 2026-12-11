@@ -2,6 +2,100 @@
 
 The skill version is frozen during a strategy run and recorded in every scorecard and verdict. Changes happen only after a verdict, one change per version, tested against archived artifacts.
 
+## 2.4.0 — 2026-12-12
+
+Trigger: user-directed review after three shelved/killed theses (2026-12-12).
+The skill filters false positives well but has never produced a paper-stage
+run, and the closest survivor (CrossFundingCarry s003: +17.94% validation,
+114 trades, PF 1.17, funding *rebate* +15.74) was blocked by framework-vs-
+reality mismatches. The user approved an operability bundle (precedent: the
+2.2.0 bundle) plus the benchmark-family scoring change and a strict branch
+policy.
+
+### Changed — scoring (SCORING_VERSION 2.0.0 -> 2.1.0)
+- `thesis.json` gains `benchmark_family` (`directional` default /
+  `market_neutral`), passed to `score.py` via `--benchmark-family` (also read
+  from `benchmark.json`). `market_neutral` theses (dollar-neutral books) pass
+  the benchmark gate on return > 0 (beats cash) **and** Calmar >= BTC Calmar;
+  the absolute-return leg is dropped because a neutral book cannot beat BTC in
+  a bull year. `directional` is unchanged; every archived replay is
+  byte-identical (selfcheck proves it). Evidence: crossfundingcarry s003 was
+  benchmark-weak on 17.9% vs BTC 39.2% while its Calmar 1.35 beat BTC 1.13.
+- Correlation gate threshold stays 0.80. `walkforward.py` writes
+  `correlation_pairs` + `correlation_threshold` and `score.py` shows pair-count
+  context: 5 liquid majors are structurally ~0.8, so the honest fix is a wider
+  declared pair set, not a lower bar.
+
+### Changed — strict branch policy (SKILL.md hard rule 5)
+- Every strategy forks from `skill/strategy-lab` onto `strategy/strategy-<name>`
+  (never from `develop`, never from another strategy branch), merges back into
+  `skill/strategy-lab` when the thesis concludes, and only reaches `develop`
+  after a paper-stage pass. `run_node.py` and `status.py` refuse to run on a
+  wrong branch. Phase 5/Phase 7 and kill-protocol/dryrun-review/tree-search
+  carry the same rule; the journal template records the fork.
+
+### Added — executable loop (the agentic loop in scripts)
+- `run_node.py`: one command per node — lint, canonical backtest (fees,
+  protections, detail, note, export trades), lookahead-analysis (absolute stop
+  on failure), recursive-analysis when the strategy file changed, score.py,
+  trial_log.py, `tree/nodes/<id>.json`, `state.json`. Defaults (strategy,
+  config, detail, fee, windows, benchmark family) come from `thesis.json`.
+- `status.py`: one-screen lab state for any session — phase, branch, trials,
+  tree pattern, open gates, missing data, next 1-3 actions.
+- `selfcheck.py`: the acceptance suite — compile, CLI smoke, template lint,
+  archived replays (FundingFade n003 = 11.6; crossfundingcarry s003 = 9.0 with
+  benchmark weak->pass under market_neutral), sieve dry-run, ledger
+  consistency (a lab verdict missing from `decisions.json` fails), reference
+  and version checks.
+- `dryrun_collect.py`: reads the bot's REST API, saves raw dumps, generates
+  `summary.json` (fill rate, unfilled rate, profit-match, errors, loop lag).
+  Unmeasurable fields stay `null` — never guessed. Detects the
+  `{"status": "not_running"}` response as unreachable.
+- `hyperopt_apply.py`: bakes a hyperopt winner (`--params` JSON or
+  `--hyperopt-filename`) into `<Name>H<node>.py` (sieve's parameter injection),
+  then runs the full node pipeline and prints the epochs trial-log command.
+
+### Added — paper/live path
+- `live-runbook.md`: the Phase 6 runbook that SKILL.md referenced but never
+  had — `.live.json` config, `lint.py --live`, env-var keys only, recorded user
+  approval, first-week checks, weekly review, drawdown kill-switch, scaling
+  rules, kill protocol on decay.
+- `lint.py --live`: live-config mode (`.live.json` naming, `dry_run: false`,
+  no `dry_run_wallet`, no secrets, bounded stake/leverage, approval reminder).
+- `lint.py --thesis` window checks: locked window starts at/after intake and
+  spans >= 60 days; declared windows must be covered by the data on disk
+  (feather range check, pandas optional) — the check that would have caught the
+  5m-detail gap (2025-12-30) under fundingfade's 2025-12-31 validation window.
+- `dryrun-review.md`: Railway is the configured host (user decision); local is
+  the documented fallback; Step 2 is `dryrun_collect.py`; a paper-stage pass is
+  the event that merges into `develop`.
+- `runtime-profile.md`: GPU measurement; FreqAI tree models need no GPU.
+- lessons.md: +lesson 16 (strict branching: one fork point, merge back,
+  develop only on a paper pass).
+
+### Fixed
+- `decisions.json` on this branch was missing the CrossFundingCarry verdict
+  (it lived only on `strategy/strategy-crossfundingcarry` while its journal
+  claimed "appended"). Repaired from the byte-identical branch copy, with a
+  `ledger_note`; `selfcheck.py` now fails if this recurs.
+- `sieve.py --dry-run` no longer requires `--out` (manifest printing works
+  without writing falsification.json).
+- `run_node.py` hardening, from the end-to-end scratch run: it creates the
+  `--backtest-directory` before running (freqtrade 2026.11 silently writes
+  `<dirname>-<ts>.zip` into the parent otherwise), refuses a detail timeframe
+  that is not smaller than the strategy timeframe, and seeds `trials.json` from
+  the template when a lab skipped intake bookkeeping. `score.py` treats a
+  missing trials file as an empty ledger instead of crashing.
+
+### Acceptance test
+- `selfcheck.py` exits 0: compile, CLI smoke, template lint (0 errors),
+  FundingFade n003 replay = 11.6, crossfundingcarry s003 replay = 9.0 with
+  benchmark gate `weak` (directional) and `pass` (market_neutral), sieve
+  dry-run prints a manifest, ledger consistent, references resolve, VERSION has
+  a CHANGELOG entry.
+- Replay of the archived directional scorecards is unchanged, proving the
+  scoring change is opt-in per thesis and does not rewrite history.
+
 ## 2.3.0 — 2026-12-12
 
 Trigger: user request (2026-12-12) — before building a new strategy, agents

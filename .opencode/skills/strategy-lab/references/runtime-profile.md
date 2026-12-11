@@ -12,12 +12,18 @@ the environment changes.
 free -h            # total/available RAM (available = usable without swap)
 nproc              # logical cores the compute can use
 df -h .            # disk space for data, results, model artifacts
+nvidia-smi --query-gpu=name,memory.total --format=csv 2>/dev/null || true  # GPU, if any
 (env | grep -iE 'proxy|display' || true)  # optional: know the shell context
 ```
 
 Also record, from your own harness: context budget in tokens (how much
 text you can hold at once), whether you can run shell commands, whether
 you can use tools in parallel, and any per-response length limits.
+
+GPU: record it if present (`nvidia-smi`). FreqAI's tree models (LightGBM,
+XGBoost, sklearn) run on CPU and need no GPU. The torch models (PyTorch MLP /
+Transformer, ReinforcementLearner) need the `.[freqai_rl]` extras, installed
+only with user approval — a small GPU (6 GB) is not a reason to install them.
 
 ## 2. Context discipline (any context size)
 
