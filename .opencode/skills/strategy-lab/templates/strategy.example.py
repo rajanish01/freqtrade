@@ -2,6 +2,10 @@
 
 This is a starting point, not a profitable strategy. It shows the dynamic-first
 style: volatility-sized stake, ATR stop, dynamic ROI and a spread filter.
+Futures long+short: short entries/exits mirror the long side. Delete the short
+blocks and set can_short = False only when the thesis declares long-only.
+Config minimal_roi/stoploss here intentionally match the class values below
+(the class values win in freqtrade; keep both copies equal to avoid confusion).
 """
 from datetime import datetime
 
@@ -16,7 +20,7 @@ class TemplateStrategy(IStrategy):
 
     timeframe = "5m"
     startup_candle_count = 200
-    can_short = False
+    can_short = True
 
     # Static values are only the hard outer limits. The callbacks do the real work.
     minimal_roi = {"0": 0.10}
@@ -70,6 +74,17 @@ class TemplateStrategy(IStrategy):
             ),
             ["enter_long", "enter_tag"],
         ] = (1, "trend_start")
+        # Short mirror (futures only). Keep entry conditions symmetric unless
+        # the thesis declares asymmetric sides as part of its search space.
+        dataframe.loc[
+            (
+                (dataframe["ema_fast"] < dataframe["ema_slow"])
+                & (dataframe["ema_fast"].shift(1) >= dataframe["ema_slow"].shift(1))
+                & (dataframe["adx"] > 20)
+                & (dataframe["volume"] > 0)
+            ),
+            ["enter_short", "enter_tag"],
+        ] = (1, "trend_start_short")
         return dataframe
 
     def populate_exit_trend(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
@@ -80,6 +95,13 @@ class TemplateStrategy(IStrategy):
             ),
             ["exit_long", "exit_tag"],
         ] = (1, "trend_end")
+        dataframe.loc[
+            (
+                (dataframe["ema_fast"] > dataframe["ema_slow"])
+                & (dataframe["volume"] > 0)
+            ),
+            ["exit_short", "exit_tag"],
+        ] = (1, "trend_end_short")
         return dataframe
 
     def custom_stake_amount(self, pair: str, current_time: datetime, current_rate: float,

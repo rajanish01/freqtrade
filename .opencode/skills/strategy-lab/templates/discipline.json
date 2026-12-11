@@ -1,0 +1,13 @@
+{
+  "lookahead_check": false,
+  "lookahead_evidence": "path to lookahead-analysis export/stdout or log line",
+  "recursive_check": false,
+  "recursive_evidence": "path to recursive-analysis output; record startup_candle_count used",
+  "holdout_locked": false,
+  "holdout_evidence": "locked window dates from thesis.json; confirm no run used them before Phase 4/test stage",
+  "one_change_per_run": false,
+  "preregistered": false,
+  "pair_order_ok": false,
+  "pair_order_evidence": "sorted pair_whitelist in config; any reorder recorded as its own node",
+  "notes": "Set a check true ONLY after running it. False or missing = unmeasured gate (hold), never a pass. Evidence fields point to the artifact that proves the check ran."
+}

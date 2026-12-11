@@ -96,19 +96,38 @@ Rules for the advanced features:
 - **Check the extras first.** If optuna or FreqAI dependencies are missing, say so and stop. Do not pretend a feature ran.
 - **Never hyperopt on validation or the holdout.** That turns the test into training data.
 
+## Reading map — load references by phase, not all at once
+
+Context is a budget. Agents with small context windows must stage reading:
+
+| Phase | Read now | Only if needed |
+|---|---|---|
+| 0 Intake | `lessons.md`, `decisions.json`, `references/runtime-profile.md` | `reference/regimetrend-case-study.md` |
+| 1 Build | `templates/strategy.example.py`, `templates/config.example.json`, `templates/patterns.md`, toolbox §0–2 | `docs/strategy-callbacks.md` in repo |
+| 2 Tree search | `tree-search.md`, toolbox §2, §5, §8 | toolbox §3 (hyperopt), §4 (FreqAI) |
+| 2.5 Falsification | `kill-protocol.md` (required before running) | `sieve.py --help` |
+| 3 Score | `scoring.md` (required before interpreting a scorecard) | `score.py --help` |
+| 4 Validation | `scoring.md` decision matrix, journal pre-registration | — |
+| 5 Paper trade | `dryrun-review.md` | toolbox §6 |
+| 7 Verdict/retro | `templates/verdict.json`, `templates/retro.md`, `kill-protocol.md` verdict record | — |
+
+Search large files with `grep -n` before reading them whole. Slice large
+JSON with `jq`/python to the fields you need. See `references/runtime-profile.md`.
+
 ## Workflow
 
 ### Phase 0 — Intake
 Ask in plain words: what is the market idea, which coins, and how much risk is okay? If the user does not know, suggest a simple dynamic baseline and say why.
-- Check `decisions.json` for a killed thesis with the same idea. If it matches, stop.
+- Record the runtime profile (available RAM/cores/disk, your context budget, compute limits) in the journal per `references/runtime-profile.md`. Scale later phases (context, sieve size, parallelism) to it.
+- Check `decisions.json` for a killed thesis with the same idea. Match on meaning, not keywords: compare idea, signal family, pairs, timeframe, sides. If it matches a killed thesis, stop.
 - Create `user_data/strategy_lab/<name>/thesis.json` from `templates/thesis.json`. Declare the search space, cost model, and data windows **before** looking at results.
 - Create `user_data/strategy_lab/<name>/trials.json` from `templates/trials.json`. Every run goes there.
 - Record the current `skill_version` in the journal.
 
 ### Phase 1 — Build
 - Create branch `strategy/strategy-<name>` from `develop`.
-- Copy `templates/config.example.json` to `user_data/configs/<name>.dryrun.json`. Keep `dry_run: true`, no keys, and a protections block.
-- Copy `templates/strategy.example.py` to `user_data/strategies/<Name>.py`. Start dynamic, not static.
+- Copy `templates/config.example.json` to `user_data/configs/<name>.dryrun.json`. Keep `dry_run: true`, no keys. Protections live in the strategy `protections` property — current freqtrade rejects a config protections block (see toolbox traps). Keep `pair_whitelist` sorted; keep config `stoploss`/`minimal_roi` equal to the strategy values or remove the duplicates.
+- Copy `templates/strategy.example.py` to `user_data/strategies/<Name>.py`. Start dynamic, not static. Building blocks (short side, funding filter, regime filter): `templates/patterns.md`.
 - Create the journal from `templates/journal.md` and write the first entry: thesis ID, idea, why, coins, risk limit.
 - Run `lint.py` on the config before the first backtest.
 
@@ -116,10 +135,10 @@ Ask in plain words: what is the market idea, which coins, and how much risk is o
 - Download data once, then update incrementally. Keep the newest window locked.
 - Confirm the detail timeframe exists for every pair before backtesting. If it does not, download it or drop it from the command — do not silently ignore it.
 - Grow an adaptive tree: each node changes one thing. Decide grow / prune / stop using **score + pattern**, not a fixed budget. See `tree-search.md`.
-- Run each backtest with fees, protections, detail candles and a note:
-  `freqtrade backtesting -s <Name> -c <config> --timerange <old-range> --timeframe-detail <detail> --fee 0.001 --enable-protections --cache none --notes "<node id>: <one change>"`
+- Run each backtest with fees, protections, detail candles and a note (canonical form — same as the cheat sheet; `--export trades` is required for funding/DSR scoring):
+  `.venv/bin/freqtrade backtesting -s <Name> -c <config> --timerange <old-range> --timeframe-detail <detail> --fee 0.001 --enable-protections --cache none --export trades --backtest-directory user_data/strategy_lab/<name>/backtests --breakdown year month --notes "<node id>: <one change>"`
 - Run `lookahead-analysis` and `recursive-analysis` on each new node.
-- Use `freqtrade backtesting-analysis` to find which exits, pairs and days lose money.
+- Use `.venv/bin/freqtrade backtesting-analysis` to find which exits, pairs and days lose money. (Bare `freqtrade` may not be on PATH in this repo — always use `.venv/bin/freqtrade`.)
 - Use `plot-profit` and `plot-dataframe` for a visual sanity check. They are not evidence.
 - Score every node with benchmark, funding and trial-count awareness (Phase 3).
 - Log every run in `trials.json` with `trial_log.py` (backtests, hyperopt epochs, sieve combinations, FreqAI runs).
@@ -127,7 +146,7 @@ Ask in plain words: what is the market idea, which coins, and how much risk is o
 - Open a FreqAI branch beside the rules baseline using `templates/freqai-branch.md` and `freqtrade-toolbox.md`. It must beat the baseline to survive.
 
 ### Phase 2.5 — Falsification test (before validation)
-- When the tree plateaus, run `sieve.py` on the declared space in `thesis.json`.
+- When the tree plateaus, run `sieve.py` on the declared space in `thesis.json`. Budget the compute first per `references/runtime-profile.md` §4 (`--dry-run` manifest, capped first rung, ask before long runs).
 - The test applies stress costs, checks every pair and window, and counts all trials.
 - Read `falsification.json`. Kill only when it returns `kill` / `no_survivor_in_space`: full coverage, no survivor, best UCB <= 0 and DSR < 0.05.
 - If no combination survives but coverage or the statistical bound is incomplete, `hold` — do not spend the validation window and do not claim a kill.
@@ -143,11 +162,11 @@ Ask in plain words: what is the market idea, which coins, and how much risk is o
 ### Phase 4 — Validation
 - Pre-register the top 1–3 nodes in the journal **before** opening validation.
 - Confirm them on the validation window. Do not tune. Do not run extra variants.
-- If validation fails, kill the thesis and write the verdict. No resurrection.
+- Outcomes follow `scoring.md` exactly: expectancy ≤ 0, profit factor < 1, or selection-gate fail → kill (`failed_validation`), no resurrection. Benchmark-gate fail alone → hold (`blocked`); do not paper. Any other unmeasured gate → hold. Do not improvise a different outcome mapping.
 - The locked newest data is used **once**, only by the final survivor. If it fails, kill the thesis.
 
 ### Phase 5 — Paper trade
-- Only with a `.dryrun.json` config on the cloud server.
+- Only with a `.dryrun.json` config — locally or on the cloud server, whichever the user runs (see `dryrun-review.md`; local path first when the bot runs here).
 - User calls the skill; read logs/status and write a short summary using `dryrun-review.md`.
 - Do not declare success from calendar days alone — need enough trades too.
 - Paper-stage gates must pass before asking about live.
@@ -168,10 +187,12 @@ Ask in plain words: what is the market idea, which coins, and how much risk is o
 # readiness
 .venv/bin/python .opencode/skills/strategy-lab/lint.py --config user_data/configs/<name>.dryrun.json --strategy user_data/strategies/<Name>.py --detail 5m
 
-# backtest (always with a note)
+# backtest (always with a note; --export trades required for funding/DSR scoring)
 .venv/bin/freqtrade backtesting -s <Name> -c user_data/configs/<name>.dryrun.json \
   --timerange <range> --timeframe-detail <detail> --fee 0.001 \
-  --enable-protections --cache none --notes "<node>: <one change>"
+  --enable-protections --cache none --export trades \
+  --backtest-directory user_data/strategy_lab/<name>/backtests \
+  --breakdown year month --notes "<node>: <one change>"
 
 # log every run
 .venv/bin/python .opencode/skills/strategy-lab/trial_log.py add \
@@ -190,10 +211,10 @@ Ask in plain words: what is the market idea, which coins, and how much risk is o
   --spaces buy sell -e 100 --min-trades 50 --random-state 42 \
   --hyperopt-loss SharpeHyperOptLossDaily --print-all --print-json -j -1
 
-# stability, benchmark, funding
+# stability, benchmark, funding (estimate windows first with --dry-run; see runtime-profile §4)
 .venv/bin/python .opencode/skills/strategy-lab/walkforward.py \
   --config user_data/configs/<name>.dryrun.json --strategy <Name> \
-  --timerange <research-range> --window-months 6 \
+  --timerange <research-range> --window-months 6 --detail <detail> --fee 0.001 \
   --out user_data/strategy_lab/<name>/stability.json \
   --benchmark-out user_data/strategy_lab/<name>/benchmark.json
 
@@ -235,6 +256,8 @@ The lab artifacts are hidden from git via `.git/info/exclude`. The permanent, co
 - `.opencode/skills/strategy-lab/decisions.json` — every thesis verdict.
 - `.opencode/skills/strategy-lab/reference/regimetrend-case-study.md` — the first run's summary and learnings.
 - `.opencode/skills/strategy-lab/lessons.md` — general lessons.
+- `.opencode/skills/strategy-lab/references/runtime-profile.md` — agent/machine-agnostic runtime adaptation (context, compute, recovery).
+- `.opencode/skills/strategy-lab/templates/` — strategy/config/thesis/journal/discipline/patterns templates.
 
 ## Communication style
 

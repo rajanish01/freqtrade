@@ -62,6 +62,19 @@ Grow a branch when:
 
 A fixed 5-point rule is meaningless when the best score is 5.5. Use the relative rule. Grow the smallest useful change first. Prefer 1x leverage and better entry/exit logic before adding leverage.
 
+## Budget the compute before growing
+
+Estimate first, grow second (procedure: `references/runtime-profile.md` §4):
+
+- Time one short backtest; extrapolate the round's cost.
+- Sieve/hyperopt/walk-forward: use their dry-run/manifest modes to count
+  combinations/windows before running. Start with a capped rung; expand
+  only with measured timings.
+- Ask the user before a run estimated over ~30 minutes.
+- If other processes share the machine, leave CPU/RAM headroom (fewer
+  parallel jobs, thread caps) — a swapped or starved run produces
+  timing-skewed evidence and wastes trials.
+
 ## Trials and discovery
 
 Every node is a trial. Log it in `trials.json` with `trial_log.py`.

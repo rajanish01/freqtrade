@@ -172,22 +172,21 @@ def check_config(config: dict[str, Any], path: Path, report: Report) -> None:
         report.ok("config.pair_order", "pair_whitelist sorted")
 
     protections = config.get("protections")
-    if not protections:
-        report.warn(
+    if protections:
+        # Current freqtrade rejects a config "protections" block outright
+        # (deprecated_settings). Protections belong in the strategy's
+        # `protections` property; telling the agent to add them to the
+        # config breaks every backtest. See freqtrade-toolbox.md traps.
+        report.error(
             "config.protections",
-            "no protections block in config",
-            "add CooldownPeriod, StoplossGuard and MaxDrawdown",
+            "config protections block is rejected by current freqtrade",
+            "move protections into the strategy `protections` property",
         )
     else:
-        methods = {str(p.get("method")) for p in protections if isinstance(p, dict)}
-        if "MaxDrawdown" not in methods:
-            report.warn(
-                "config.max_drawdown",
-                "protections have no MaxDrawdown brake",
-                "add MaxDrawdown so a bad run stops itself",
-            )
-        else:
-            report.ok("config.protections", "protections include MaxDrawdown")
+        report.ok(
+            "config.protections",
+            "no config protections block (protections are strategy-owned)",
+        )
 
     order_types = config.get("order_types", {})
     for field in ("entry", "exit", "stoploss", "emergency_exit"):
@@ -210,6 +209,14 @@ def check_strategy(path: Path, report: Report) -> None:
         report.warn("strategy.startup", "startup_candle_count not found", "recursive-analysis needs it")
     if "protections" not in text:
         report.warn("strategy.protections", "no protections property/attribute in strategy")
+    elif "MaxDrawdown" not in text:
+        report.warn(
+            "strategy.max_drawdown",
+            "protections have no MaxDrawdown brake",
+            "add MaxDrawdown to the strategy protections property",
+        )
+    else:
+        report.ok("strategy.protections", "strategy protections include MaxDrawdown")
     if "use_custom_stoploss = True" in text and "trailing_stop = True" in text:
         report.warn(
             "strategy.trailing",
@@ -222,7 +229,11 @@ def check_strategy(path: Path, report: Report) -> None:
             "use_custom_roi overrides minimal_roi; minimal_roi is only a fallback",
         )
     if "can_short = True" not in text:
-        report.warn("strategy.short", "can_short is not true; shorts unavailable")
+        report.warn(
+            "strategy.short",
+            "can_short is not true; shorts unavailable",
+            "set can_short = True and add enter_short/exit_short only if the thesis declares a short side",
+        )
     report.ok("strategy.file", f"strategy file loaded: {path.name}")
 
 

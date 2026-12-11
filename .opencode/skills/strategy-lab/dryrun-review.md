@@ -2,7 +2,24 @@
 
 The user calls the skill. We do not run in the background. We give a short, honest summary.
 
-## Step 1 — Check the cloud connection (read-only)
+## Step 0 — Local bot (use first when the bot runs on this machine)
+
+If the dry-run bot runs locally (the usual case for this lab), skip the
+cloud entirely:
+
+```bash
+.venv/bin/freqtrade trade -c user_data/configs/<name>.dryrun.json --strategy <Name>
+.venv/bin/freqtrade webserver -c user_data/configs/<name>.dryrun.json   # REST/FreqUI if enabled
+```
+
+Then read the same REST endpoints from Step 2 on localhost (default
+`http://127.0.0.1:8080` when `api_server` is enabled in the config;
+template config ships it disabled — enable with a non-placeholder
+username/password/token first, never commit real credentials).
+Continue at Step 2. Only use Step 1 (Railway) when the user actually
+runs the bot on Railway and has linked the project.
+
+## Step 1 — Check the cloud connection (read-only, Railway only if linked)
 
 Use Railway MCP through `execute` with `tools["railway"]`. Start with:
 - `railway_whoami`

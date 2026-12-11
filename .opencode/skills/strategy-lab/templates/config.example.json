@@ -12,11 +12,11 @@
   "exchange": {
     "name": "binance",
     "pair_whitelist": [
+      "BNB/USDT:USDT",
       "BTC/USDT:USDT",
       "ETH/USDT:USDT",
       "SOL/USDT:USDT",
-      "XRP/USDT:USDT",
-      "BNB/USDT:USDT"
+      "XRP/USDT:USDT"
     ],
     "pair_blacklist": [],
     "ccxt_config": {},
@@ -26,9 +26,9 @@
     { "method": "StaticPairList" }
   ],
   "minimal_roi": {
-    "0": 0.05
+    "0": 0.10
   },
-  "stoploss": -0.05,
+  "stoploss": -0.10,
   "trailing_stop": false,
   "entry_pricing": {
     "price_side": "same",

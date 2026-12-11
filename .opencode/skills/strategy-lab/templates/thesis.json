@@ -31,6 +31,7 @@
     "validation": "20240701-20251231",
     "locked": "20260101-20261201"
   },
+  "windows_note": "Template dates are the RegimeTrend example only. At intake declare fresh windows for THIS thesis: locked must start at/after intake and stay untouched until its single use; validation must not overlap locked. Never copy dates blindly.",
   "kill_criteria": {
     "min_trades": 50,
     "max_drawdown": 0.25,

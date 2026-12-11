@@ -98,12 +98,18 @@ Read the dry-run summary JSON. Missing items score 0.
 - data gaps (false = none) → 2.5, true → 0
 
 ### discipline (5 points)
-Read `discipline.json`. Each item is worth 1.0:
+Read `discipline.json` (template: `templates/discipline.json`). Each item is worth 1.0:
 - `lookahead_check`: true
 - `recursive_check`: true
 - `holdout_locked`: true
 - `one_change_per_run`: true
 - `preregistered`: true
+
+The process gate additionally reads `pair_order_ok`. Every true value must
+be earned: set it only after running the check, and record the proving
+artifact in the matching `*_evidence` field (lookahead/recursive export or
+log, thesis windows, sorted whitelist). A discipline file with trues but no
+evidence paths is self-certification — treat it as unmeasured in review.
 
 ## Gates
 
@@ -218,6 +224,24 @@ Bands do not override gates, pattern, or the user's live-money decision. A high 
 3. an acceptance test against archived artifacts.
 
 Never change the rules to make a specific strategy pass.
+
+## References and definitions
+
+- **Deflated Sharpe Ratio**: Bailey, D. H. & López de Prado, M. (2014),
+  *The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest
+  Overfitting and Non-Normality*, Journal of Portfolio Management 40(5).
+  Builds on the Probabilistic Sharpe Ratio (Bailey & López de Prado, 2012):
+  the probability that a strategy's true Sharpe exceeds a benchmark (here
+  the selection-adjusted threshold SR0) given observed skew/kurtosis and
+  trial count N. `score.py` implements the formula in §"Deflated Sharpe
+  Ratio (exact)" above; if this file and the paper ever disagree, this file
+  wins for this skill (see Versioning).
+- **Expectancy UCB** (used by `sieve.py`/`kill-protocol.md`): one-sided 95%
+  upper confidence bound on mean per-trade profit ratio,
+  `mean + 1.645 * sd / sqrt(n)` over closed trades. `best_ucb <= 0` means
+  even the optimistic bound is non-positive.
+- **Calmar**: total return divided by max drawdown over the same window.
+- **Profit factor**: gross winning money / gross losing money (absolute).
 
 ## Reporting rules
 
