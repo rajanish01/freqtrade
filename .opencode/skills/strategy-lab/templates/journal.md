@@ -16,6 +16,7 @@ Plain diary. One line per idea, one section per tree node. Never delete old entr
 - **Risk limit:** leverage, stake, max open trades, stop range.
 - **Locked newest window:** from ____ to ____
 - **Declared space:** link to `thesis.json` (pairs, timeframes, sides, entries, stops, ROI, costs). Written before results.
+- **Runtime profile:** RAM/cores/disk measured, agent context budget, compute caps for this run (see `references/runtime-profile.md`).
 
 ## Pre-registration (before validation)
 

@@ -240,6 +240,9 @@ freqtrade test-pairlist -c <config>
 
 ## 7. Legacy and traps
 
+- **Bare `freqtrade` may not be on PATH.** Always use `.venv/bin/freqtrade` and `.venv/bin/python` in this repo.
+- **Config `protections` block is rejected by current freqtrade** (`deprecated_settings`). Protections belong in the strategy `protections` property. If lint ever suggests adding them to the config, that lint is stale — trust this trap list and the template.
+- **Binance ticker pricing.** Without `entry_pricing`/`exit_pricing` (`price_side: same`, order book top 1, as in `templates/config.example.json`), Binance runs fail with "Ticker pricing not available for Binance." Keep those blocks in every config derived from the template.
 - `freqtrade edge` is legacy. Do not build a new thesis on it.
 - `--eps` (position stacking) cannot be reproduced live.
 - `--cache` other than `none` can hide a changed strategy. Evidence runs use `none`.
@@ -262,3 +265,39 @@ Every discovery or evidence run is logged in `user_data/strategy_lab/<name>/tria
 ```
 
 Use `trial_log.py add --lab <lab> ...` to append. `score.py` reads it automatically when `--tree` points at the lab's `tree/nodes` folder. If the file is missing, state the trial count manually with `--trials N`. Never undercount: every pruned node, every hyperopt epoch, every sieve combination and every model retrain counts.
+
+## 9. In-repo reference index (read these, in this order, when building)
+
+The repo itself is the primary documentation — prefer it over memory or
+web results, and it works offline on any machine.
+
+| Need | Reference in this repo |
+|---|---|
+| Strategy callbacks (all signatures) | `docs/strategy-callbacks.md` |
+| Strategy customization patterns | `docs/strategy-customization.md`, `docs/strategy-advanced.md`, `docs/strategy-101.md` |
+| Exits comparison | `docs/includes/strategy-exit-comparisons.md` |
+| Protections catalog | `docs/includes/protections.md` |
+| Pairlists | `docs/includes/pairlists.md` |
+| Pricing / order types | `docs/includes/pricing.md` |
+| Configuration reference | `docs/configuration.md` |
+| Data download (candle types, formats) | `docs/data-download.md` |
+| Hyperopt | `docs/hyperopt.md`, `docs/advanced-hyperopt.md` |
+| FreqAI | `docs/freqai.md`, `docs/freqai-configuration.md`, `docs/freqai-feature-engineering.md`, `docs/freqai-running.md`, `docs/freqai-reinforcement-learning.md` |
+| Skill patterns (short side, funding, regime) | `templates/patterns.md` in this skill |
+| Worked strategy example | `templates/strategy.example.py` in this skill |
+
+Skill-internal references: `scoring.md` (exact score/gate rules and
+statistical definitions), `tree-search.md`, `kill-protocol.md`,
+`dryrun-review.md`, `lessons.md`, `references/runtime-profile.md`
+(agent/machine adaptation).
+
+## 10. Compute budgeting (any machine)
+
+Before hyperopt, sieve, or walk-forward runs: estimate from one timed
+backtest, cap the first rung, and ask the user before long runs. Full
+procedure: `references/runtime-profile.md` §4. Defaults in scripts
+(e.g. sieve `--max-combos 200`) are ceilings, not recommendations — a
+200-combination sieve is a multi-hour job on modest hardware.
+Co-resident processes (a local model server, a previous backtest) share
+CPU and RAM: check `free -h`, keep headroom, reduce parallelism
+(`-j`, `OMP_NUM_THREADS`) instead of swapping.

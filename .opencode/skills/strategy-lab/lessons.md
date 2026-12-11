@@ -14,3 +14,5 @@ General lessons for every strategy. The RegimeTrend case study is the worked exa
 10. **Leverage does not create edge.** If expectancy is negative at 1x, it stays negative at 2x. Leverage only scales the result.
 11. **Update the skill after the verdict, not during the run.** One change per version, with evidence and a test. Never change a threshold to let a specific strategy pass.
 12. **The verdict is final.** A killed thesis is not reopened with a parameter tweak. A new idea gets a new thesis ID and new evidence.
+13. **Templates and lint must match the installed freqtrade.** Config protections are rejected by current versions (protections live in the strategy), and Binance configs need order-book pricing blocks. When freqtrade changes, fix template + lint together — stale lint advice is an active trap for agents.
+14. **Adapt to the runtime you actually have.** Measure context, RAM, cores, and speed at intake; stage reference reading by phase; budget sieve/hyperopt compute before launching. Rigour that ignores the machine produces abandoned runs, not evidence.
