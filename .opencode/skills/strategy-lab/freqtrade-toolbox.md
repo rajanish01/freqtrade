@@ -301,3 +301,25 @@ procedure: `references/runtime-profile.md` §4. Defaults in scripts
 Co-resident processes (a local model server, a previous backtest) share
 CPU and RAM: check `free -h`, keep headroom, reduce parallelism
 (`-j`, `OMP_NUM_THREADS`) instead of swapping.
+
+## 11. Researching patterns online (Phase 0.5)
+
+Procedure and artifact: `SKILL.md` Phase 0.5 + `templates/research.md`.
+Source hierarchy, strongest first:
+
+1. Peer-reviewed / working papers with sample period, universe, and costs
+   stated (SSRN, arXiv, journal versions). Check for lookahead in labels
+   and realistic fee/slippage/funding assumptions.
+2. Official docs (exchange, ccxt, freqtrade in-repo `docs/`).
+3. Open-source implementations with licence stated (freqtrade strategy
+   repos, GitHub). Read the code, not just the README claims; check the
+   licence before reusing anything beyond the idea.
+4. Reputable quant engineering blogs — useful for mechanisms and failure
+   reports, weakest for reported performance.
+
+Rules: ≥3 independent sources with ≥1 primary; log URL + access date +
+key claim per source; record negative evidence (regimes where the pattern
+fails, crowding, capacity); recompute reported edges under *our* costs
+before believing them; never cite a source you did not actually open.
+No web access → record `research.md` as offline-limited and proceed from
+in-repo docs + prior lab runs. Fabricated citations are a hard failure.

@@ -18,6 +18,26 @@ Plain diary. One line per idea, one section per tree node. Never delete old entr
 - **Declared space:** link to `thesis.json` (pairs, timeframes, sides, entries, stops, ROI, costs). Written before results.
 - **Runtime profile:** RAM/cores/disk measured, agent context budget, compute caps for this run (see `references/runtime-profile.md`).
 
+## Prior runs — anti-patterns to avoid (Phase 0)
+
+Read `decisions.json` and each prior thesis journal/verdict/falsification
+before building. One row per relevant failure; evidence = file path.
+
+| Prior thesis | Verdict | Anti-pattern (what failed and why) | Evidence | How this thesis avoids it |
+|---|---|---|---|---|
+| | | | | |
+
+Existing lab strategies skimmed for worked patterns: ____
+
+## Research (Phase 0.5)
+
+Full record: `research.md` (sources, mechanism, reported-result caveats,
+adaptation, build/adapt/shelve decision). One-line summary:
+
+- **Pattern:**
+- **Sources:** (≥3 independent, ≥1 primary; or offline-limited note)
+- **First falsifiable prediction:**
+
 ## Pre-registration (before validation)
 
 Fill this **before** opening validation. No edits after the run starts.
