@@ -53,6 +53,18 @@ After each round, look at:
 - **flags** — what is actually blocking the score?
 - **measured coverage** — are we judging a real result or mostly zeros?
 
+## Recheck anti-patterns before growing
+
+Improvement is continuous, but so are the old failure modes. Before growing
+any branch, recheck the node against the intake anti-pattern list (journal
+"Prior runs" section) and the flags: pair concentration, funding drag,
+missing detail data, benchmark blindness, single-spike results, pair-order
+accidents. A node exhibiting a known anti-pattern goes to a recovery branch
+addressing that pattern (per `scoring.md` flag recoveries) — it is not
+grown around. When a node fails in a *new* way, record it in the journal
+and propose it as a retro lesson candidate at verdict time; do not silently
+normalize the failure and continue.
+
 ## Grow
 
 Grow a branch when:

@@ -2,6 +2,45 @@
 
 The skill version is frozen during a strategy run and recorded in every scorecard and verdict. Changes happen only after a verdict, one change per version, tested against archived artifacts.
 
+## 2.3.0 — 2026-12-12
+
+Trigger: user request (2026-12-12) — before building a new strategy, agents
+must research successful algo-trading patterns deeply over the internet,
+study existing strategies and their run history for anti-patterns, and keep
+improving against those anti-patterns while building. No scoring changes;
+`SCORING_VERSION` stays 2.0.0.
+
+### Changed
+- `SKILL.md`: new **Phase 0.5 — Research the pattern deeply** (web research
+  with ≥3 independent sources incl. ≥1 primary, mechanism/costs/failure
+  modes extraction, adaptation map, build/adapt/shelve decision, ban on
+  invented citations; offline runtimes must declare offline-limited
+  research). Phase 0 now requires studying prior runs
+  (`decisions.json` + each lab journal/verdict/falsification + existing
+  strategies) and recording anti-patterns in the journal before building;
+  thesis freeze deferred until after research. Reading map gains the
+  Phase 0.5 row; artifacts layout gains `research.md`.
+- `templates/research.md` (new): source table with type hierarchy, pattern
+  mechanism, reported-results caveats, prior-run anti-pattern table,
+  adaptation mapping, first falsifiable prediction, build decision.
+- `templates/journal.md`: Prior runs (anti-patterns) and Research summary
+  sections before pre-registration.
+- `tree-search.md`: anti-pattern recheck before growing a branch; new
+  failure modes recorded for retro instead of normalized.
+- `freqtrade-toolbox.md`: new §11 online-research source hierarchy and
+  anti-fabrication rule.
+- `lessons.md`: +lesson 15 (research before building; study prior runs).
+
+### Acceptance test
+- Skill scripts compile; template lint still 0 errors; `score.py` replay of
+  archived FundingFade n003 still 11.6 under skill version 2.3.0 (scoring
+  unchanged); all new cross-references (`templates/research.md`, Phase 0.5,
+  toolbox §11) resolve to files/sections that exist.
+- Every prior lab directory inventoried at intake (`crossfundingcarry`,
+  `crossfundingcarry_v2`, `dualmomentum`, `fundingfade`, each with
+  journal/falsification/verdict) — the Phase 0 study step names real,
+  existing artifacts.
+
 ## 2.2.0 — 2026-12-12
 
 Trigger: user-requested thorough skill review (2026-12-12) for autonomous

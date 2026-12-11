@@ -103,6 +103,7 @@ Context is a budget. Agents with small context windows must stage reading:
 | Phase | Read now | Only if needed |
 |---|---|---|
 | 0 Intake | `lessons.md`, `decisions.json`, `references/runtime-profile.md` | `reference/regimetrend-case-study.md` |
+| 0.5 Research | `templates/research.md`, prior theses' journals/verdicts (see Phase 0.5) | toolbox §10–11 |
 | 1 Build | `templates/strategy.example.py`, `templates/config.example.json`, `templates/patterns.md`, toolbox §0–2 | `docs/strategy-callbacks.md` in repo |
 | 2 Tree search | `tree-search.md`, toolbox §2, §5, §8 | toolbox §3 (hyperopt), §4 (FreqAI) |
 | 2.5 Falsification | `kill-protocol.md` (required before running) | `sieve.py --help` |
@@ -120,9 +121,40 @@ JSON with `jq`/python to the fields you need. See `references/runtime-profile.md
 Ask in plain words: what is the market idea, which coins, and how much risk is okay? If the user does not know, suggest a simple dynamic baseline and say why.
 - Record the runtime profile (available RAM/cores/disk, your context budget, compute limits) in the journal per `references/runtime-profile.md`. Scale later phases (context, sieve size, parallelism) to it.
 - Check `decisions.json` for a killed thesis with the same idea. Match on meaning, not keywords: compare idea, signal family, pairs, timeframe, sides. If it matches a killed thesis, stop.
-- Create `user_data/strategy_lab/<name>/thesis.json` from `templates/thesis.json`. Declare the search space, cost model, and data windows **before** looking at results.
-- Create `user_data/strategy_lab/<name>/trials.json` from `templates/trials.json`. Every run goes there.
+- **Study prior runs before building anything.** Inventory `user_data/strategy_lab/*/`: read `decisions.json`, then each prior thesis's `journal.md`, `verdict.json`, and `falsification.json` (slice large files; see runtime profile). List the relevant failures as anti-patterns in the new journal (see template) with evidence paths: multiple-testing selection, benchmark/funding blindness, pair concentration, missing detail data, pair-order accidents, single-window spikes — whatever the record shows. Also skim the existing strategy files in `user_data/strategies/` that came out of prior lab runs: they are worked examples of what survived contact with the backtester, and what did not.
+- Create `user_data/strategy_lab/<name>/thesis.json` from `templates/thesis.json` and `trials.json` from `templates/trials.json`. Declare the search space, cost model, and data windows **before** looking at results. Freezing happens after Phase 0.5 research: if research changes the space, update `thesis.json` then, before any backtest, and date the change.
 - Record the current `skill_version` in the journal.
+
+### Phase 0.5 — Research the pattern deeply (before building)
+
+Do not build from memory alone. Research the pattern over the internet
+whenever your runtime allows it, and record the work in
+`user_data/strategy_lab/<name>/research.md` (template:
+`templates/research.md`) **before** Phase 1:
+
+- Use web search/fetch tools if your harness provides them. Search for the
+  pattern by name and by mechanism (e.g. funding-rate mean reversion,
+  time-series momentum, volatility targeting, basis/carry): academic
+  papers (SSRN/arXiv), exchange and library docs, reputable quant
+  research, and open-source implementations (freqtrade strategy repos).
+- Minimum bar: ≥3 independent sources, ≥1 primary (paper, docs, or code
+  repository). Log every source with URL, type, and the key claim used.
+  Record negative evidence too: failure modes, crowding, cost sensitivity.
+- Extract the mechanism, entry/exit logic, universe, timeframe, and the
+  costs/assumptions behind reported results. Published backtests are
+  hypotheses (publication bias, tuned samples, optimistic fills) — never
+  evidence for our gates. Our Phase 2/2.5 decide.
+- Map the pattern onto our declared space (pairs, timeframe, sides, costs,
+  data availability). Note adaptations and what we deliberately do not
+  copy. Implement patterns fresh; do not transplant code whose licence
+  forbids it.
+- If your runtime has **no internet access**, say so in `research.md`,
+  fall back to in-repo docs (`docs/strategy-callbacks.md` etc., toolbox
+  §9) and prior lab runs, and mark the research offline-limited. Never
+  invent citations, URLs, or reported results.
+- End with a build/adapt/shelve decision and the first falsifiable
+  prediction. A pattern with no mechanism, or one whose reported edge
+  vanishes at our costs, is shelved here — cheaply, before any backtest.
 
 ### Phase 1 — Build
 - Create branch `strategy/strategy-<name>` from `develop`.
@@ -239,6 +271,7 @@ Ask in plain words: what is the market idea, which coins, and how much risk is o
 ```
 user_data/strategy_lab/<name>/
   thesis.json          # declared space, windows, cost model
+  research.md          # Phase 0.5 web research: sources, mechanism, anti-patterns
   journal.md
   tree/nodes/<node-id>.json
   scorecards/<node>.json
