@@ -1,0 +1,86 @@
+{
+  "id": "thesis-20261212-funding-carry-v2",
+  "name": "FundingCarryV2",
+  "strategy": "FundingCarryV2",
+  "config": "user_data/configs/fundingcarryv2.dryrun.json",
+  "created": "2026-12-12",
+  "status": "killed",
+  "status_note": "Killed 2026-12-12 with certainty failed_validation (verdict.json): both pre-registered nodes failed the single-use 2026-H1 validation window. The 2027-Q1 locked window was never opened and remains available to a future thesis.",
+  "thesis": "Hold the lowest-funding liquid perps long and the highest-funding ones short, equal notional, rebalanced periodically, to collect cross-sectional funding dispersion without betting on market direction.",
+  "why": "Funding is a persistent cross-sectional payoff in perp futures: crowded longs pay crowded shorts. The 5-pair version of this idea passed falsification and validation (+17.94% on 114 trades, Calmar 1.35 vs BTC 1.13, +15.74 funding rebate) but was blocked by pair correlation 0.814 against the 0.80 gate - five liquid majors are structurally ~0.8 correlated. A wider declared universe is the materially new evidence this thesis tests.",
+  "benchmark_family": "market_neutral",
+  "benchmark_family_note": "Dollar-neutral book: cannot beat BTC absolute return in a bull year. Judged on return > cash (0%) and Calmar >= BTC Calmar. Declared before any result (scoring.md benchmark family).",
+  "pairs": [
+    "ADA/USDT:USDT",
+    "APT/USDT:USDT",
+    "ARB/USDT:USDT",
+    "AVAX/USDT:USDT",
+    "BNB/USDT:USDT",
+    "BTC/USDT:USDT",
+    "DOT/USDT:USDT",
+    "ETH/USDT:USDT",
+    "FIL/USDT:USDT",
+    "LINK/USDT:USDT",
+    "LTC/USDT:USDT",
+    "NEAR/USDT:USDT",
+    "SOL/USDT:USDT",
+    "XRP/USDT:USDT"
+  ],
+  "timeframes": ["1h"],
+  "sides": ["long", "short"],
+  "detail": "5m",
+  "space": {
+    "funding_lookback_days": [3, 7, 14],
+    "selection": [1, 2],
+    "inverse_vol": [false, true],
+    "can_short": [true]
+  },
+  "space_labels": {
+    "selection": {"1": "1-vs-1", "2": "2-vs-2"},
+    "inverse_vol": {"true": "inverse_vol", "false": "equal"},
+    "note": "Levels are the strategy parameters' own domains so sieve.py can inject them; the labels are prose (1-vs-1 = one long + one short, 2-vs-2 = two per leg; inverse_vol = volatility-scaled stakes, equal = flat stakes). Same 12 combinations as declared at intake."
+  },
+  "fixed": {
+    "leverage": 1,
+    "stake_amount": 200,
+    "max_open_trades": 4,
+    "margin_mode": "isolated",
+    "can_short": true,
+    "rebalance": "weekly Monday 00:00 UTC"
+  },
+  "costs": {
+    "fee": 0.001,
+    "stress_fee_multiplier": 2,
+    "funding": true,
+    "slippage_pct": 0.05
+  },
+  "windows": {
+    "research": "20210101-20251231",
+    "validation": "20260101-20260630",
+    "locked": "20270101-20270401"
+  },
+  "windows_note": "Fresh for this thesis (declared at intake 2026-12-12). Research 2021-2025 and validation 2026-H1 are on disk and were never opened by any prior thesis (the ancestor cross-funding-carry used 2021-2023 research / 2024-H2-2025 validation; FundingFade and DualMomentum used 2021-2024-06 / 2024-07-2025). The locked window deliberately starts AFTER intake per the template rule and the v2.4.0 lint (locked must start at/after intake, >= 60 days, not overlap validation): it is 2027-Q1, data that does not exist on disk yet. It will be downloaded in the days immediately before the single-use locked test, never before. This is the strongest form of holdout available and avoids the prior labs' habit of locking pre-downloaded 2026 data. Pairs list at their exchange start dates (ARB 2023, APT 2022); per-pair starts recorded from list-data.",
+  "pair_data_starts": {
+    "ADA/USDT:USDT": "2021-01-01 (funding + futures)",
+    "APT/USDT:USDT": "2022-10-19 (funding 2022-10-18)",
+    "ARB/USDT:USDT": "2023-03-23",
+    "AVAX/USDT:USDT": "2021-01-01 (funding + futures)",
+    "BNB/USDT:USDT": "2020-06-01",
+    "BTC/USDT:USDT": "2020-06-01",
+    "DOT/USDT:USDT": "2021-01-01 (funding + futures)",
+    "ETH/USDT:USDT": "2020-06-01",
+    "FIL/USDT:USDT": "2021-01-01 (funding + futures)",
+    "LINK/USDT:USDT": "2021-01-01 (funding + futures)",
+    "LTC/USDT:USDT": "2021-01-01 (funding + futures)",
+    "NEAR/USDT:USDT": "2021-01-01 (funding + futures)",
+    "SOL/USDT:USDT": "2020-09-14",
+    "XRP/USDT:USDT": "2020-06-01"
+  },
+  "data_note": "All 14 pairs verified real (non-zero funding settlements, full volume, plausible prices). APT and ARB list later; the strategy ranks only among pairs with a valid trailing funding mean, so they join the cross-section at their listing rather than entering as fake zeros.",
+  "kill_criteria": {
+    "min_trades": 50,
+    "max_drawdown": 0.25,
+    "min_pairs_positive_pct": 60,
+    "min_windows_positive_pct": 60
+  }
+}
