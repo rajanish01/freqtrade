@@ -7,7 +7,13 @@
       "certainty": "failed_validation",
       "scope": {
         "thesis": "ADX/EMA trend following on majors, 1h futures",
-        "pairs": ["BTC/USDT:USDT", "ETH/USDT:USDT", "SOL/USDT:USDT", "XRP/USDT:USDT", "BNB/USDT:USDT"],
+        "pairs": [
+          "BTC/USDT:USDT",
+          "ETH/USDT:USDT",
+          "SOL/USDT:USDT",
+          "XRP/USDT:USDT",
+          "BNB/USDT:USDT"
+        ],
         "research": "2021-01-01..2024-06-30",
         "validation": "2024-07-01..2025-12-31",
         "locked": "2026-01-01..2026-12-01"
@@ -37,7 +43,12 @@
       "certainty": "insufficient_evidence",
       "scope": {
         "thesis": "Fade extreme funding z-scores at price extensions, exit at mean, 1h futures",
-        "pairs": ["BNB/USDT:USDT", "ETH/USDT:USDT", "SOL/USDT:USDT", "XRP/USDT:USDT"],
+        "pairs": [
+          "BNB/USDT:USDT",
+          "ETH/USDT:USDT",
+          "SOL/USDT:USDT",
+          "XRP/USDT:USDT"
+        ],
         "research": "2021-01-01..2024-06-30",
         "validation": "2024-07-01..2025-12-31 (never opened)",
         "locked": "2026-01-01..2026-12-01 (never opened)",
@@ -71,7 +82,13 @@
       "scope": {
         "space": "lookback_days [30, 60] x min_excess [0.0, 0.05] x regime [SMA200, SMA50/200] = 8 combinations; long-only, 4h, 5 pairs, 1x, 3x ATR core stop, 0.25% stress fee",
         "windows": "research 2021-01-01..2024-06-30; validation 2024-07-01..2025-12-30 never opened; locked 2026-01-01..2026-12-01 never opened",
-        "pairs": ["BNB/USDT:USDT", "BTC/USDT:USDT", "ETH/USDT:USDT", "SOL/USDT:USDT", "XRP/USDT:USDT"]
+        "pairs": [
+          "BNB/USDT:USDT",
+          "BTC/USDT:USDT",
+          "ETH/USDT:USDT",
+          "SOL/USDT:USDT",
+          "XRP/USDT:USDT"
+        ]
       },
       "evidence": {
         "falsification": "user_data/strategy_lab/dualmomentum/falsification.json",
@@ -108,7 +125,13 @@
       "scope": {
         "space": "funding_lookback_days [3, 7] x selection [1-vs-1, 2-vs-2] x inverse_vol [false, true], can_short true = 8 combinations; 1h futures, 5m detail, 1x per leg, 200 USDT stake, weekly rebalance, no trailing stop, 0.1% base fee, 0.25% stress fee + funding",
         "windows": "research 2021-01-01..2023-12-31; validation 2024-07-01..2025-12-31 (opened once for the 3 pre-registered survivors); locked 2026-01-01..2026-11-30 never opened",
-        "pairs": ["BNB/USDT:USDT", "BTC/USDT:USDT", "ETH/USDT:USDT", "SOL/USDT:USDT", "XRP/USDT:USDT"]
+        "pairs": [
+          "BNB/USDT:USDT",
+          "BTC/USDT:USDT",
+          "ETH/USDT:USDT",
+          "SOL/USDT:USDT",
+          "XRP/USDT:USDT"
+        ]
       },
       "evidence": {
         "falsification": "user_data/strategy_lab/crossfundingcarry/falsification.json (3/8 survivors, coverage complete, best s003 stress return +41.36%, UCB +0.0195, DSR 0.744)",
@@ -127,6 +150,58 @@
       "date": "2026-12-11",
       "agent": "strategy-lab",
       "ledger_note": "Repaired into this branch's ledger on 2026-12-12 by v2.4.0 work: the verdict existed only on strategy/strategy-crossfundingcarry while its journal claimed it was appended. Content is byte-identical to that branch's decisions.json entry and to user_data/strategy_lab/crossfundingcarry/verdict.json."
+    },
+    {
+      "thesis_id": "thesis-20261212-funding-carry-v2",
+      "name": "FundingCarryV2",
+      "verdict": "kill",
+      "certainty": "failed_validation",
+      "scope": {
+        "thesis": "Cross-sectional funding carry on a wide 14-pair liquid-perp universe: hold the lowest-funding perps long and the highest-funding short, dollar-neutral, weekly rebalance, 1x",
+        "space": "funding_lookback_days [3,7,14] x selection [1-vs-1,2-vs-2] x stake_weighting [equal,inverse_vol] = 12 combinations, can_short fixed true; 1h strategy, 5m detail, 0.1% base fee + 0.05% slippage (falsification at 0.25% stress), funding included",
+        "pairs": [
+          "ADA/USDT:USDT",
+          "APT/USDT:USDT",
+          "ARB/USDT:USDT",
+          "AVAX/USDT:USDT",
+          "BNB/USDT:USDT",
+          "BTC/USDT:USDT",
+          "DOT/USDT:USDT",
+          "ETH/USDT:USDT",
+          "FIL/USDT:USDT",
+          "LINK/USDT:USDT",
+          "LTC/USDT:USDT",
+          "NEAR/USDT:USDT",
+          "SOL/USDT:USDT",
+          "XRP/USDT:USDT"
+        ],
+        "windows": "research 2021-01-01..2025-12-31; validation 2026-01-01..2026-06-30 (single use, both pre-registered nodes run exactly once); locked 2027-Q1 declared, never opened",
+        "benchmark_family": "market_neutral"
+      },
+      "evidence": {
+        "verdict": "user_data/strategy_lab/fundingcarryv2/verdict.json",
+        "journal": "user_data/strategy_lab/fundingcarryv2/journal.md",
+        "research": "user_data/strategy_lab/fundingcarryv2/research.md (7 sources, >=3 primary)",
+        "falsification": "user_data/strategy_lab/fundingcarryv2/falsification.json (0/12 survivors at 0.25% stress costs, coverage complete; the 3d corner positive +48.2%/+63.9% but every combination failed the declared 60% pairs-positive criterion; verdict hint insufficient_evidence - UCB +0.0153 > 0, DSR 0.850)",
+        "scorecards": [
+          "user_data/strategy_lab/fundingcarryv2/scorecards/n001.json (research, 11.0: +102.9%, DD 14.6%, 420 trades, PF 1.21, funding rebate +184.5)",
+          "user_data/strategy_lab/fundingcarryv2/scorecards/n002.json (research, 11.0: +75.5%, DD 10.6%, PF 1.22, funding rebate +135.4)",
+          "user_data/strategy_lab/fundingcarryv2/scorecards/v001.json (validation, 4.0: -30.96%, DD 32.4%, 43 trades, PF 0.461, funding rebate +17.41)",
+          "user_data/strategy_lab/fundingcarryv2/scorecards/v002.json (validation, 4.0: -20.73%, DD 21.9%, 43 trades, PF 0.461, funding rebate +11.65)"
+        ],
+        "stability": "user_data/strategy_lab/fundingcarryv2/stability.json (4/5 windows positive 80%, fee2x ok, correlation 0.798 < 0.80 with 14 pairs - the wider universe fixed the 5-pair ancestor's 0.814 blocker)",
+        "benchmark": "user_data/strategy_lab/fundingcarryv2/benchmark.json (research: BTC +201.9%, Calmar 2.61) and benchmark-validation.json (2026-H1: BTC -33.2%, Calmar -0.82)",
+        "trials": 16,
+        "dsr": 0.009,
+        "funding": 17.41
+      },
+      "reason": "The research window told a strong story that 2026 did not repeat, and the failure is informative. On 2021-2025 the construction returned +102.9% (n001) / +75.5% (n002) with DD 14.6%/10.6%, positive funding rebates (+184.5/+135.4 USDT), benchmark pass under the market-neutral family (Calmar 7.38 vs BTC 2.61), and stability that fixed the ancestor's blocker: correlation 0.798 < 0.80 across 14 pairs, 4/5 windows positive, fee2x ok. Falsification at 0.25% stress costs found the 3-day lookback corner positive (+48.2% equal / +63.9% inverse-vol, PF 1.12-1.14) while every 7d/14d combination was deeply negative; no combination passed the declared 60% pairs-positive criterion, so the verdict hint was a hold (UCB > 0), not a kill. The single-use 2026-H1 validation window then failed for BOTH pre-registered nodes: v001 -30.96% (DD 32.4%, PF 0.461, 43 trades) and v002 -20.73% (DD 21.9%, PF 0.461, 43 trades) against BTC -33.2% on the same window. Expectancy <= 0, profit factor < 1, selection gate fail (DSR 0.009) and return below cash - an unambiguous kill per scoring.md with no resurrection. The funding rebate stayed positive in validation (+17.41/+11.65), so carry collection itself still worked; what failed was leg selection. In a half-year with inverted funding and a trending crash, the lowest-funding legs were crowded-short falling knives and the highest-funding legs were resilient pairs - the book was long weakness and short strength exactly when neutrality mattered. The 2026 regime was the one this mechanism had never been tested in, and it is the one that killed it.",
+      "next_action": "Stop. Do not reopen thesis-20261212-funding-carry-v2 or reuse its validation/locked windows. A continuation needs a new thesis ID and materially new evidence: the failure mode is leg selection under inverted funding in a trending bear market, so the honest continuations are regime/momentum-aware leg selection or an explicitly directional book (the carry rebate was positive; the relative-value selection was the broken part). The 2027-Q1 locked window was never opened and remains available.",
+      "skill_version": "2.4.0",
+      "scoring_version": "2.1.0",
+      "date": "2026-12-12",
+      "agent": "strategy-lab",
+      "skill_version_note": "Run executed under the frozen 2.4.0; the 2.5.0 change (run_node auto-records discipline evidence) was approved after the verdict and is recorded in CHANGELOG."
     }
   ]
 }

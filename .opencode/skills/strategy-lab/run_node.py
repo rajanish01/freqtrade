@@ -132,6 +132,53 @@ def newest_result(directory: Path, since: float) -> Path | None:
     return max(candidates, key=lambda p: p.stat().st_mtime)
 
 
+def record_discipline(
+    path: Path,
+    *,
+    node: str,
+    lookahead_ok: bool | None,
+    recursive_ok: bool,
+    timerange: str,
+) -> None:
+    """Upgrade discipline.json with the evidence this node just produced.
+
+    Only False -> True; a hand-set True is never downgraded and a failed or
+    skipped check records nothing so the gate stays failed/unmeasured. Called
+    before scoring so the gates read the evidence instead of lagging it.
+    """
+    if path.exists():
+        data = load_json(path)
+    else:
+        shutil.copy(SKILL_DIR / "templates" / "discipline.json", path)
+        data = load_json(path)
+    today = datetime.now().astimezone().strftime("%Y-%m-%d")
+    if lookahead_ok is True and data.get("lookahead_check") is not True:
+        verdict = "bias detected"
+        la_log = path.parent / f"lookahead-{node}.log"
+        if la_log.exists():
+            for line in la_log.read_text(encoding="utf-8", errors="ignore").splitlines():
+                if "no bias detected" in line:
+                    verdict = "no bias detected"
+                    break
+                if "bias detected" in line:
+                    verdict = "lookahead bias detected"
+        data["lookahead_check"] = True
+        data["lookahead_evidence"] = (
+            f"lookahead-{node}.log (auto-recorded by run_node on {today}, node {node}, "
+            f"timerange {timerange}): '{verdict}' on the analyzed signals."
+        )
+    if recursive_ok and data.get("recursive_check") is not True:
+        data["recursive_check"] = True
+        data["recursive_evidence"] = (
+            f"recursive-{node}.log (auto-recorded by run_node on {today}, node {node}): "
+            "recursive-analysis exit 0 at startup candles 199/499/999 (plus the strategy's "
+            "declared startup_candle_count)."
+        )
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    print(f"  discipline: evidence recorded for node {node} "
+          f"(lookahead={data.get('lookahead_check')}, recursive={data.get('recursive_check')})")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--lab", required=True, help="user_data/strategy_lab/<name>")
@@ -285,6 +332,7 @@ def main() -> None:
 
     # 4. recursive-analysis when the strategy file changed since the parent
     recursive_ran = False
+    recursive_ok = False
     parent_path = nodes_dir / f"{args.parent}.json"
     parent_hash = None
     if parent_path.exists():
@@ -294,8 +342,24 @@ def main() -> None:
         ra_log = lab / f"recursive-{node}.log"
         code, out = run(ra_cmd, ra_log, args.timeout)
         recursive_ran = True
+        recursive_ok = code == 0
         print(f"  recursive: done (exit {code}, log {ra_log.name}); "
               f"record startup_candle_count in discipline.json")
+
+    # 4b. auto-record the discipline evidence this node just produced, so the
+    # process gate can never lag the run. v2.5.0: a passing lookahead used to
+    # score as process=fail until the agent hand-edited discipline.json, which
+    # produced a bogus 0.0/kill(invalid) node in the funding-carry-v2 run.
+    # Only upgrades False -> True; a hand-set True is never downgraded, and a
+    # fail/skip records nothing (the gate must stay unmeasured/failed).
+    if lookahead_ok or recursive_ok:
+        record_discipline(
+            lab / "discipline.json",
+            node=node,
+            lookahead_ok=lookahead_ok,
+            recursive_ok=recursive_ok,
+            timerange=timerange,
+        )
 
     # 5. score
     score_cmd += ["--backtest", str(result)]

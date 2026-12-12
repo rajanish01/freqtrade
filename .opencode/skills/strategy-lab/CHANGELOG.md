@@ -2,6 +2,22 @@
 
 The skill version is frozen during a strategy run and recorded in every scorecard and verdict. Changes happen only after a verdict, one change per version, tested against archived artifacts.
 
+## 2.5.0 — 2026-12-12
+
+Trigger: the funding-carry-v2 run (thesis-20261212, kill/failed_validation).
+Its retro found that `run_node.py` ran lookahead-analysis and recursive-analysis
+but did not record their outcomes in `discipline.json`, so a passing node still
+scored `process=fail` until the agent hand-edited the file — that lag produced
+a bogus 0.0/kill(invalid) node mid-run. One change: `run_node.py` now
+auto-records its own discipline evidence (lookahead/recursive pass, with the
+log verdict and node/timerange) before scoring, only upgrading False -> True.
+The same run exposed two intake traps for wider universes, documented in
+`freqtrade-toolbox.md`: sieve.py injects declared space values into the strategy
+parameters (declare `[1, 2]` / `[false, true]`, not prose labels), and
+informative-pair merge byproducts (`fund_*`/`date_*`) make the compared column
+set non-deterministic and crash lookahead when a pair's data does not cover the
+loaded range (drop the byproducts in `populate_indicators`).
+
 ## 2.4.0 — 2026-12-12
 
 Trigger: user-directed review after three shelved/killed theses (2026-12-12).
