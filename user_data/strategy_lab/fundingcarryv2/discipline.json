@@ -1,0 +1,14 @@
+{
+  "lookahead_check": true,
+  "lookahead_evidence": "user_data/strategy_lab/fundingcarryv2/lookahead-n001.log — full research window 20210101-20251231, 'FundingCarryV2: no bias detected', 20 signals, 0 biased entries/exits/indicators. First attempt crashed on a pandas column-set mismatch (funding merge byproducts exist only for pairs listed in the loaded range); the deterministic-column fix in the strategy removed the crash and the fixed code passed. See journal.",
+  "recursive_check": true,
+  "recursive_evidence": "user_data/strategy_lab/fundingcarryv2/recursive-n002.log — recursive-analysis on 20210101-20251231, startup candles 199/499/999 (strategy declares 720): 'No lookahead bias on indicators found.'",
+  "holdout_locked": true,
+  "holdout_evidence": "thesis.json windows: locked 20270101-20270401, declared at intake 2026-12-12, starts after intake per the template rule, and the data does not exist on disk yet; no run has touched it and none will until the locked-test phase downloads it",
+  "one_change_per_run": true,
+  "preregistered": true,
+  "preregistered_evidence": "journal.md Pre-registration section, filled 2026-12-12 before any validation run: nodes n001+n002, expected +3-8% / DD 8-14% / >=50 trades, pass rule and shelve rule written down first",
+  "pair_order_ok": true,
+  "pair_order_evidence": "pair_whitelist in user_data/configs/fundingcarryv2.dryrun.json is alphabetically sorted and identical to thesis.json pairs and strategy UNIVERSE; any reorder must be its own node",
+  "notes": "Updated 2026-12-12 after the lookahead/recursive evidence was collected. The n001 attempt that scored 0.0/kill(invalid) was scored while these checks were still false (my bookkeeping lagged the run); the re-run below records the honest state. one_change_per_run is true for the root baseline by construction; each later node changes one thing. preregistered becomes true only when the journal pre-registration section is filled before validation."
+}

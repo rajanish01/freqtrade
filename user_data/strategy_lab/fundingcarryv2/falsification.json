@@ -1,0 +1,1544 @@
+{
+  "thesis_id": "thesis-20261212-funding-carry-v2",
+  "name": "FundingCarryV2",
+  "generated_at": "2026-12-12T05:32:23+05:30",
+  "command": ".opencode/skills/strategy-lab/sieve.py --thesis user_data/strategy_lab/fundingcarryv2/thesis.json --out user_data/strategy_lab/fundingcarryv2/falsification.json --window-months 12 --trials-file user_data/strategy_lab/fundingcarryv2/trials.json",
+  "skill_version": "2.4.0",
+  "scope": {
+    "pairs": [
+      "ADA/USDT:USDT",
+      "APT/USDT:USDT",
+      "ARB/USDT:USDT",
+      "AVAX/USDT:USDT",
+      "BNB/USDT:USDT",
+      "BTC/USDT:USDT",
+      "DOT/USDT:USDT",
+      "ETH/USDT:USDT",
+      "FIL/USDT:USDT",
+      "LINK/USDT:USDT",
+      "LTC/USDT:USDT",
+      "NEAR/USDT:USDT",
+      "SOL/USDT:USDT",
+      "XRP/USDT:USDT"
+    ],
+    "timeframes": [
+      "1h"
+    ],
+    "sides": [
+      "long",
+      "short"
+    ],
+    "research_window": "20210101-20251231",
+    "validation_window": "20260101-20260630",
+    "locked_window": "20270101-20270401",
+    "space": {
+      "funding_lookback_days": [
+        3,
+        7,
+        14
+      ],
+      "selection": [
+        1,
+        2
+      ],
+      "inverse_vol": [
+        false,
+        true
+      ],
+      "can_short": [
+        true
+      ]
+    },
+    "fixed": {
+      "leverage": 1,
+      "stake_amount": 200,
+      "max_open_trades": 4,
+      "margin_mode": "isolated",
+      "can_short": true,
+      "rebalance": "weekly Monday 00:00 UTC"
+    },
+    "costs": {
+      "fee": 0.001,
+      "stress_fee_multiplier": 2,
+      "funding": true,
+      "slippage_pct": 0.05
+    }
+  },
+  "stress": {
+    "base_fee": 0.001,
+    "fee_multiplier": 2.0,
+    "slippage_pct": 0.05,
+    "effective_fee": 0.0025,
+    "detail": "5m",
+    "funding_included": true
+  },
+  "criteria": {
+    "min_trades": 50,
+    "max_drawdown": 0.25,
+    "min_pairs_positive_pct": 60.0,
+    "min_windows_positive_pct": 60.0
+  },
+  "combinations_total": 12,
+  "combinations_tested": 12,
+  "backtests_run": 12,
+  "backtests_attempted": 12,
+  "coverage_complete": true,
+  "coverage_gaps": [],
+  "sampled": false,
+  "window_months": 12,
+  "trials": {
+    "prior": 2,
+    "sieve_full_runs": 12,
+    "sieve_window_runs": 0,
+    "sieve_runs": 12,
+    "sieve_attempts": 12,
+    "total": 14
+  },
+  "combos": [
+    {
+      "result_file": "/mnt/filestore/Workspace/freqtrade/user_data/strategy_lab/fundingcarryv2/sieve/results/s001/full/backtest-result-2026-12-11_23-31-05.zip",
+      "profit_total": 0.4822400701000001,
+      "trades": 420,
+      "max_drawdown": 0.16269992939523464,
+      "profit_factor": 1.1355728779199252,
+      "sharpe_daily": 0.026013329884827737,
+      "sharpe_annual": 0.49698396963016644,
+      "days": 1823,
+      "skew": 1.4326823110770668,
+      "kurtosis": 14.650469108068803,
+      "funding_fees": 137.1641658994249,
+      "funding_seen": true,
+      "expectancy": 0.0058916847663124244,
+      "expectancy_ucb": 0.015347627094595797,
+      "expectancy_trades": 420,
+      "pairs_positive_pct": 50.0,
+      "pair_results": {
+        "ADA/USDT:USDT": {
+          "trades": 19,
+          "profit_abs": -76.50217951000002,
+          "positive": false
+        },
+        "APT/USDT:USDT": {
+          "trades": 34,
+          "profit_abs": -62.437959040000024,
+          "positive": false
+        },
+        "ARB/USDT:USDT": {
+          "trades": 14,
+          "profit_abs": -59.39002848999999,
+          "positive": false
+        },
+        "AVAX/USDT:USDT": {
+          "trades": 36,
+          "profit_abs": 232.59278586999994,
+          "positive": true
+        },
+        "BNB/USDT:USDT": {
+          "trades": 69,
+          "profit_abs": 248.62660611999993,
+          "positive": true
+        },
+        "BTC/USDT:USDT": {
+          "trades": 30,
+          "profit_abs": 55.66160836999999,
+          "positive": true
+        },
+        "DOT/USDT:USDT": {
+          "trades": 33,
+          "profit_abs": -51.07735603999998,
+          "positive": false
+        },
+        "ETH/USDT:USDT": {
+          "trades": 15,
+          "profit_abs": 3.2781283999999946,
+          "positive": true
+        },
+        "FIL/USDT:USDT": {
+          "trades": 35,
+          "profit_abs": 117.99195722000002,
+          "positive": true
+        },
+        "LINK/USDT:USDT": {
+          "trades": 26,
+          "profit_abs": -12.622481360000027,
+          "positive": false
+        },
+        "LTC/USDT:USDT": {
+          "trades": 20,
+          "profit_abs": -63.205179269999974,
+          "positive": false
+        },
+        "NEAR/USDT:USDT": {
+          "trades": 32,
+          "profit_abs": 58.20578179000002,
+          "positive": true
+        },
+        "SOL/USDT:USDT": {
+          "trades": 31,
+          "profit_abs": 137.21885923000002,
+          "positive": true
+        },
+        "XRP/USDT:USDT": {
+          "trades": 26,
+          "profit_abs": -46.10047319000001,
+          "positive": false
+        }
+      },
+      "detail_ok": true,
+      "detail_used": "5m",
+      "id": "s001",
+      "params": {
+        "can_short": true,
+        "funding_lookback_days": 3,
+        "inverse_vol": false,
+        "selection": 1
+      },
+      "timeframe": "1h",
+      "applied": {
+        "can_short": "class attribute",
+        "funding_lookback_days": "IntParameter",
+        "inverse_vol": "BooleanParameter",
+        "selection": "IntParameter"
+      },
+      "warnings": [],
+      "windows": [],
+      "windows_total": 0,
+      "windows_positive": 0,
+      "windows_positive_pct": null,
+      "survivor": false,
+      "failures": [
+        "pairs positive 50% < 60%"
+      ],
+      "dsr": 0.8502888284307673
+    },
+    {
+      "result_file": "/mnt/filestore/Workspace/freqtrade/user_data/strategy_lab/fundingcarryv2/sieve/results/s002/full/backtest-result-2026-12-11_23-35-01.zip",
+      "profit_total": 0.42025115931000007,
+      "trades": 801,
+      "max_drawdown": 0.32331692354733765,
+      "profit_factor": 1.0589005682463921,
+      "sharpe_daily": 0.015585473484435671,
+      "sharpe_annual": 0.2977600528326916,
+      "days": 1823,
+      "skew": 0.9450702549188396,
+      "kurtosis": 11.241916275397738,
+      "funding_fees": 186.25166188311135,
+      "funding_seen": true,
+      "expectancy": 0.002675599707367642,
+      "expectancy_ucb": 0.009550176538957315,
+      "expectancy_trades": 801,
+      "pairs_positive_pct": 57.142857142857146,
+      "pair_results": {
+        "ADA/USDT:USDT": {
+          "trades": 42,
+          "profit_abs": -33.83233486,
+          "positive": false
+        },
+        "APT/USDT:USDT": {
+          "trades": 49,
+          "profit_abs": -180.97546322,
+          "positive": false
+        },
+        "ARB/USDT:USDT": {
+          "trades": 31,
+          "profit_abs": 17.20048517000002,
+          "positive": true
+        },
+        "AVAX/USDT:USDT": {
+          "trades": 68,
+          "profit_abs": 68.68945968,
+          "positive": true
+        },
+        "BNB/USDT:USDT": {
+          "trades": 97,
+          "profit_abs": 334.97223415,
+          "positive": true
+        },
+        "BTC/USDT:USDT": {
+          "trades": 62,
+          "profit_abs": 32.13353438,
+          "positive": true
+        },
+        "DOT/USDT:USDT": {
+          "trades": 68,
+          "profit_abs": -238.53188587999998,
+          "positive": false
+        },
+        "ETH/USDT:USDT": {
+          "trades": 45,
+          "profit_abs": 262.4579629,
+          "positive": true
+        },
+        "FIL/USDT:USDT": {
+          "trades": 60,
+          "profit_abs": 244.74570493000002,
+          "positive": true
+        },
+        "LINK/USDT:USDT": {
+          "trades": 57,
+          "profit_abs": 155.33240064,
+          "positive": true
+        },
+        "LTC/USDT:USDT": {
+          "trades": 39,
+          "profit_abs": -78.59802315999997,
+          "positive": false
+        },
+        "NEAR/USDT:USDT": {
+          "trades": 70,
+          "profit_abs": -169.66560853000004,
+          "positive": false
+        },
+        "SOL/USDT:USDT": {
+          "trades": 60,
+          "profit_abs": 155.58549462000002,
+          "positive": true
+        },
+        "XRP/USDT:USDT": {
+          "trades": 53,
+          "profit_abs": -149.26280151,
+          "positive": false
+        }
+      },
+      "detail_ok": true,
+      "detail_used": "5m",
+      "id": "s002",
+      "params": {
+        "can_short": true,
+        "funding_lookback_days": 3,
+        "inverse_vol": false,
+        "selection": 2
+      },
+      "timeframe": "1h",
+      "applied": {
+        "can_short": "class attribute",
+        "funding_lookback_days": "IntParameter",
+        "inverse_vol": "BooleanParameter",
+        "selection": "IntParameter"
+      },
+      "warnings": [],
+      "windows": [],
+      "windows_total": 0,
+      "windows_positive": 0,
+      "windows_positive_pct": null,
+      "survivor": false,
+      "failures": [
+        "drawdown 32.3% > 25%",
+        "pairs positive 57% < 60%"
+      ],
+      "dsr": 0.7184879068417656
+    },
+    {
+      "result_file": "/mnt/filestore/Workspace/freqtrade/user_data/strategy_lab/fundingcarryv2/sieve/results/s003/full/backtest-result-2026-12-11_23-37-14.zip",
+      "profit_total": 0.6386342831800002,
+      "trades": 420,
+      "max_drawdown": 0.21843107335769682,
+      "profit_factor": 1.124336999260189,
+      "sharpe_daily": 0.024126394270146574,
+      "sharpe_annual": 0.4609341153295934,
+      "days": 1823,
+      "skew": 1.3266376376775977,
+      "kurtosis": 14.856903567178986,
+      "funding_fees": 186.66528294901056,
+      "funding_seen": true,
+      "expectancy": 0.005891684766274301,
+      "expectancy_ucb": 0.01534762709445062,
+      "expectancy_trades": 420,
+      "pairs_positive_pct": 50.0,
+      "pair_results": {
+        "ADA/USDT:USDT": {
+          "trades": 19,
+          "profit_abs": -112.06844401999999,
+          "positive": false
+        },
+        "APT/USDT:USDT": {
+          "trades": 34,
+          "profit_abs": -94.24424581,
+          "positive": false
+        },
+        "ARB/USDT:USDT": {
+          "trades": 14,
+          "profit_abs": -89.11180089999998,
+          "positive": false
+        },
+        "AVAX/USDT:USDT": {
+          "trades": 36,
+          "profit_abs": 271.21670574,
+          "positive": true
+        },
+        "BNB/USDT:USDT": {
+          "trades": 69,
+          "profit_abs": 326.5532167100001,
+          "positive": true
+        },
+        "BTC/USDT:USDT": {
+          "trades": 30,
+          "profit_abs": 78.34298124,
+          "positive": true
+        },
+        "DOT/USDT:USDT": {
+          "trades": 33,
+          "profit_abs": -96.05935099999994,
+          "positive": false
+        },
+        "ETH/USDT:USDT": {
+          "trades": 15,
+          "profit_abs": 7.777447959999993,
+          "positive": true
+        },
+        "FIL/USDT:USDT": {
+          "trades": 35,
+          "profit_abs": 173.38149298000002,
+          "positive": true
+        },
+        "LINK/USDT:USDT": {
+          "trades": 26,
+          "profit_abs": -28.261167969999995,
+          "positive": false
+        },
+        "LTC/USDT:USDT": {
+          "trades": 20,
+          "profit_abs": -91.34581384999998,
+          "positive": false
+        },
+        "NEAR/USDT:USDT": {
+          "trades": 32,
+          "profit_abs": 136.19973679000003,
+          "positive": true
+        },
+        "SOL/USDT:USDT": {
+          "trades": 31,
+          "profit_abs": 234.74401761,
+          "positive": true
+        },
+        "XRP/USDT:USDT": {
+          "trades": 26,
+          "profit_abs": -78.49049229999997,
+          "positive": false
+        }
+      },
+      "detail_ok": true,
+      "detail_used": "5m",
+      "id": "s003",
+      "params": {
+        "can_short": true,
+        "funding_lookback_days": 3,
+        "inverse_vol": true,
+        "selection": 1
+      },
+      "timeframe": "1h",
+      "applied": {
+        "can_short": "class attribute",
+        "funding_lookback_days": "IntParameter",
+        "inverse_vol": "BooleanParameter",
+        "selection": "IntParameter"
+      },
+      "warnings": [],
+      "windows": [],
+      "windows_total": 0,
+      "windows_positive": 0,
+      "windows_positive_pct": null,
+      "survivor": false,
+      "failures": [
+        "pairs positive 50% < 60%"
+      ],
+      "dsr": 0.8297638421515472
+    },
+    {
+      "result_file": "/mnt/filestore/Workspace/freqtrade/user_data/strategy_lab/fundingcarryv2/sieve/results/s004/full/backtest-result-2026-12-11_23-41-07.zip",
+      "profit_total": 0.6519368333000001,
+      "trades": 794,
+      "max_drawdown": 0.3469683101522644,
+      "profit_factor": 1.0640277171469232,
+      "sharpe_daily": 0.016860212499413278,
+      "sharpe_annual": 0.32211390751838187,
+      "days": 1823,
+      "skew": 0.9135420201508552,
+      "kurtosis": 11.89057973044122,
+      "funding_fees": 249.2730655898049,
+      "funding_seen": true,
+      "expectancy": 0.003325010899768418,
+      "expectancy_ucb": 0.010234908134136368,
+      "expectancy_trades": 794,
+      "pairs_positive_pct": 57.142857142857146,
+      "pair_results": {
+        "ADA/USDT:USDT": {
+          "trades": 42,
+          "profit_abs": -45.43336950999999,
+          "positive": false
+        },
+        "APT/USDT:USDT": {
+          "trades": 49,
+          "profit_abs": -255.14475378000003,
+          "positive": false
+        },
+        "ARB/USDT:USDT": {
+          "trades": 31,
+          "profit_abs": 25.83243054999996,
+          "positive": true
+        },
+        "AVAX/USDT:USDT": {
+          "trades": 68,
+          "profit_abs": 11.820247970000041,
+          "positive": true
+        },
+        "BNB/USDT:USDT": {
+          "trades": 97,
+          "profit_abs": 415.23247012999985,
+          "positive": true
+        },
+        "BTC/USDT:USDT": {
+          "trades": 62,
+          "profit_abs": 36.607569399999996,
+          "positive": true
+        },
+        "DOT/USDT:USDT": {
+          "trades": 68,
+          "profit_abs": -384.0118591500001,
+          "positive": false
+        },
+        "ETH/USDT:USDT": {
+          "trades": 45,
+          "profit_abs": 396.85684562,
+          "positive": true
+        },
+        "FIL/USDT:USDT": {
+          "trades": 60,
+          "profit_abs": 355.37378462999993,
+          "positive": true
+        },
+        "LINK/USDT:USDT": {
+          "trades": 54,
+          "profit_abs": 284.22356633000015,
+          "positive": true
+        },
+        "LTC/USDT:USDT": {
+          "trades": 39,
+          "profit_abs": -106.80314189999999,
+          "positive": false
+        },
+        "NEAR/USDT:USDT": {
+          "trades": 70,
+          "profit_abs": -191.44252542999993,
+          "positive": false
+        },
+        "SOL/USDT:USDT": {
+          "trades": 58,
+          "profit_abs": 310.48144491000005,
+          "positive": true
+        },
+        "XRP/USDT:USDT": {
+          "trades": 51,
+          "profit_abs": -201.65587646999998,
+          "positive": false
+        }
+      },
+      "detail_ok": true,
+      "detail_used": "5m",
+      "id": "s004",
+      "params": {
+        "can_short": true,
+        "funding_lookback_days": 3,
+        "inverse_vol": true,
+        "selection": 2
+      },
+      "timeframe": "1h",
+      "applied": {
+        "can_short": "class attribute",
+        "funding_lookback_days": "IntParameter",
+        "inverse_vol": "BooleanParameter",
+        "selection": "IntParameter"
+      },
+      "warnings": [],
+      "windows": [],
+      "windows_total": 0,
+      "windows_positive": 0,
+      "windows_positive_pct": null,
+      "survivor": false,
+      "failures": [
+        "drawdown 34.7% > 25%",
+        "pairs positive 57% < 60%"
+      ],
+      "dsr": 0.7367385800656729
+    },
+    {
+      "result_file": "/mnt/filestore/Workspace/freqtrade/user_data/strategy_lab/fundingcarryv2/sieve/results/s005/full/backtest-result-2026-12-11_23-43-13.zip",
+      "profit_total": -0.06781031619999987,
+      "trades": 405,
+      "max_drawdown": 0.308120591317066,
+      "profit_factor": 0.9818079999781413,
+      "sharpe_daily": -0.0037682843547843957,
+      "sharpe_annual": -0.0719929715122052,
+      "days": 1823,
+      "skew": 1.071543514157725,
+      "kurtosis": 14.656968409263968,
+      "funding_fees": 140.0599776253933,
+      "funding_seen": true,
+      "expectancy": -0.0005125063691031653,
+      "expectancy_ucb": 0.009086874422256015,
+      "expectancy_trades": 405,
+      "pairs_positive_pct": 57.142857142857146,
+      "pair_results": {
+        "ADA/USDT:USDT": {
+          "trades": 21,
+          "profit_abs": -117.27229326999999,
+          "positive": false
+        },
+        "APT/USDT:USDT": {
+          "trades": 35,
+          "profit_abs": -231.56287283,
+          "positive": false
+        },
+        "ARB/USDT:USDT": {
+          "trades": 13,
+          "profit_abs": 123.52410642,
+          "positive": true
+        },
+        "AVAX/USDT:USDT": {
+          "trades": 28,
+          "profit_abs": 121.63940383000003,
+          "positive": true
+        },
+        "BNB/USDT:USDT": {
+          "trades": 74,
+          "profit_abs": 113.75057049,
+          "positive": true
+        },
+        "BTC/USDT:USDT": {
+          "trades": 25,
+          "profit_abs": 26.863354690000005,
+          "positive": true
+        },
+        "DOT/USDT:USDT": {
+          "trades": 32,
+          "profit_abs": -267.76391895,
+          "positive": false
+        },
+        "ETH/USDT:USDT": {
+          "trades": 14,
+          "profit_abs": -41.89586753000001,
+          "positive": false
+        },
+        "FIL/USDT:USDT": {
+          "trades": 42,
+          "profit_abs": 317.63217984000005,
+          "positive": true
+        },
+        "LINK/USDT:USDT": {
+          "trades": 27,
+          "profit_abs": 53.50858126999999,
+          "positive": true
+        },
+        "LTC/USDT:USDT": {
+          "trades": 15,
+          "profit_abs": 7.696614870000001,
+          "positive": true
+        },
+        "NEAR/USDT:USDT": {
+          "trades": 30,
+          "profit_abs": 41.48487588999997,
+          "positive": true
+        },
+        "SOL/USDT:USDT": {
+          "trades": 29,
+          "profit_abs": -64.28001368999998,
+          "positive": false
+        },
+        "XRP/USDT:USDT": {
+          "trades": 20,
+          "profit_abs": -151.13503723000002,
+          "positive": false
+        }
+      },
+      "detail_ok": true,
+      "detail_used": "5m",
+      "id": "s005",
+      "params": {
+        "can_short": true,
+        "funding_lookback_days": 7,
+        "inverse_vol": false,
+        "selection": 1
+      },
+      "timeframe": "1h",
+      "applied": {
+        "can_short": "class attribute",
+        "funding_lookback_days": "IntParameter",
+        "inverse_vol": "BooleanParameter",
+        "selection": "IntParameter"
+      },
+      "warnings": [],
+      "windows": [],
+      "windows_total": 0,
+      "windows_positive": 0,
+      "windows_positive_pct": null,
+      "survivor": false,
+      "failures": [
+        "drawdown 30.8% > 25%",
+        "profit -6.78% <= 0",
+        "profit factor 0.98 <= 1.0",
+        "pairs positive 57% < 60%"
+      ],
+      "dsr": 0.40077613799794654
+    },
+    {
+      "result_file": "/mnt/filestore/Workspace/freqtrade/user_data/strategy_lab/fundingcarryv2/sieve/results/s006/full/backtest-result-2026-12-11_23-46-59.zip",
+      "profit_total": -0.07957863390999995,
+      "trades": 792,
+      "max_drawdown": 0.5136012115730613,
+      "profit_factor": 0.9890285880979148,
+      "sharpe_daily": -0.003053695937109402,
+      "sharpe_annual": -0.05834077896168546,
+      "days": 1823,
+      "skew": 0.797874553932878,
+      "kurtosis": 10.55932335218453,
+      "funding_fees": 188.74057362011015,
+      "funding_seen": true,
+      "expectancy": -0.00043373789924872015,
+      "expectancy_ucb": 0.006453078264780656,
+      "expectancy_trades": 792,
+      "pairs_positive_pct": 50.0,
+      "pair_results": {
+        "ADA/USDT:USDT": {
+          "trades": 39,
+          "profit_abs": -137.30399085000008,
+          "positive": false
+        },
+        "APT/USDT:USDT": {
+          "trades": 60,
+          "profit_abs": -388.9930243499999,
+          "positive": false
+        },
+        "ARB/USDT:USDT": {
+          "trades": 27,
+          "profit_abs": 46.29744309999998,
+          "positive": true
+        },
+        "AVAX/USDT:USDT": {
+          "trades": 52,
+          "profit_abs": 135.42684151999998,
+          "positive": true
+        },
+        "BNB/USDT:USDT": {
+          "trades": 98,
+          "profit_abs": 299.3752736400001,
+          "positive": true
+        },
+        "BTC/USDT:USDT": {
+          "trades": 55,
+          "profit_abs": 41.87854816,
+          "positive": true
+        },
+        "DOT/USDT:USDT": {
+          "trades": 68,
+          "profit_abs": -195.66463533999985,
+          "positive": false
+        },
+        "ETH/USDT:USDT": {
+          "trades": 42,
+          "profit_abs": 82.12800460999999,
+          "positive": true
+        },
+        "FIL/USDT:USDT": {
+          "trades": 74,
+          "profit_abs": 108.53771342999988,
+          "positive": true
+        },
+        "LINK/USDT:USDT": {
+          "trades": 61,
+          "profit_abs": -55.074872760000055,
+          "positive": false
+        },
+        "LTC/USDT:USDT": {
+          "trades": 38,
+          "profit_abs": -108.57906007999999,
+          "positive": false
+        },
+        "NEAR/USDT:USDT": {
+          "trades": 76,
+          "profit_abs": -78.82082859000002,
+          "positive": false
+        },
+        "SOL/USDT:USDT": {
+          "trades": 56,
+          "profit_abs": 206.4963335700001,
+          "positive": true
+        },
+        "XRP/USDT:USDT": {
+          "trades": 46,
+          "profit_abs": -35.28237997000003,
+          "positive": false
+        }
+      },
+      "detail_ok": true,
+      "detail_used": "5m",
+      "id": "s006",
+      "params": {
+        "can_short": true,
+        "funding_lookback_days": 7,
+        "inverse_vol": false,
+        "selection": 2
+      },
+      "timeframe": "1h",
+      "applied": {
+        "can_short": "class attribute",
+        "funding_lookback_days": "IntParameter",
+        "inverse_vol": "BooleanParameter",
+        "selection": "IntParameter"
+      },
+      "warnings": [],
+      "windows": [],
+      "windows_total": 0,
+      "windows_positive": 0,
+      "windows_positive_pct": null,
+      "survivor": false,
+      "failures": [
+        "drawdown 51.4% > 25%",
+        "profit -7.96% <= 0",
+        "profit factor 0.99 <= 1.0",
+        "pairs positive 50% < 60%"
+      ],
+      "dsr": 0.41251587645662124
+    },
+    {
+      "result_file": "/mnt/filestore/Workspace/freqtrade/user_data/strategy_lab/fundingcarryv2/sieve/results/s007/full/backtest-result-2026-12-11_23-49-06.zip",
+      "profit_total": -0.10707852635999981,
+      "trades": 405,
+      "max_drawdown": 0.4196019500180643,
+      "profit_factor": 0.9799479068021052,
+      "sharpe_daily": -0.004169023370737655,
+      "sharpe_annual": -0.0796490796619849,
+      "days": 1823,
+      "skew": 0.9625208185431738,
+      "kurtosis": 14.723557647349082,
+      "funding_fees": 196.07186047311023,
+      "funding_seen": true,
+      "expectancy": -0.0005125063698855656,
+      "expectancy_ucb": 0.009086874421375998,
+      "expectancy_trades": 405,
+      "pairs_positive_pct": 57.142857142857146,
+      "pair_results": {
+        "ADA/USDT:USDT": {
+          "trades": 21,
+          "profit_abs": -161.63114878,
+          "positive": false
+        },
+        "APT/USDT:USDT": {
+          "trades": 35,
+          "profit_abs": -333.30339854000005,
+          "positive": false
+        },
+        "ARB/USDT:USDT": {
+          "trades": 13,
+          "profit_abs": 185.30869802,
+          "positive": true
+        },
+        "AVAX/USDT:USDT": {
+          "trades": 28,
+          "profit_abs": 107.54196794,
+          "positive": true
+        },
+        "BNB/USDT:USDT": {
+          "trades": 74,
+          "profit_abs": 161.50031378,
+          "positive": true
+        },
+        "BTC/USDT:USDT": {
+          "trades": 25,
+          "profit_abs": 45.78571623999999,
+          "positive": true
+        },
+        "DOT/USDT:USDT": {
+          "trades": 32,
+          "profit_abs": -376.80575273000005,
+          "positive": false
+        },
+        "ETH/USDT:USDT": {
+          "trades": 14,
+          "profit_abs": -63.325049640000024,
+          "positive": false
+        },
+        "FIL/USDT:USDT": {
+          "trades": 42,
+          "profit_abs": 412.41726493999994,
+          "positive": true
+        },
+        "LINK/USDT:USDT": {
+          "trades": 27,
+          "profit_abs": 74.10434093,
+          "positive": true
+        },
+        "LTC/USDT:USDT": {
+          "trades": 15,
+          "profit_abs": 10.833400380000006,
+          "positive": true
+        },
+        "NEAR/USDT:USDT": {
+          "trades": 30,
+          "profit_abs": 67.2714302299999,
+          "positive": true
+        },
+        "SOL/USDT:USDT": {
+          "trades": 29,
+          "profit_abs": -57.22334917000003,
+          "positive": false
+        },
+        "XRP/USDT:USDT": {
+          "trades": 20,
+          "profit_abs": -179.55295996,
+          "positive": false
+        }
+      },
+      "detail_ok": true,
+      "detail_used": "5m",
+      "id": "s007",
+      "params": {
+        "can_short": true,
+        "funding_lookback_days": 7,
+        "inverse_vol": true,
+        "selection": 1
+      },
+      "timeframe": "1h",
+      "applied": {
+        "can_short": "class attribute",
+        "funding_lookback_days": "IntParameter",
+        "inverse_vol": "BooleanParameter",
+        "selection": "IntParameter"
+      },
+      "warnings": [],
+      "windows": [],
+      "windows_total": 0,
+      "windows_positive": 0,
+      "windows_positive_pct": null,
+      "survivor": false,
+      "failures": [
+        "drawdown 42.0% > 25%",
+        "profit -10.71% <= 0",
+        "profit factor 0.98 <= 1.0",
+        "pairs positive 57% < 60%"
+      ],
+      "dsr": 0.39419140972697997
+    },
+    {
+      "result_file": "/mnt/filestore/Workspace/freqtrade/user_data/strategy_lab/fundingcarryv2/sieve/results/s008/full/backtest-result-2026-12-11_23-52-36.zip",
+      "profit_total": -0.25630636765,
+      "trades": 717,
+      "max_drawdown": 0.7029208139509,
+      "profit_factor": 0.9730475834369278,
+      "sharpe_daily": -0.007165610904812695,
+      "sharpe_annual": -0.13689880411565788,
+      "days": 1823,
+      "skew": 0.6346367664705249,
+      "kurtosis": 10.873855742604402,
+      "funding_fees": 255.0831079073409,
+      "funding_seen": true,
+      "expectancy": -0.001395978524032642,
+      "expectancy_ucb": 0.005842699113146108,
+      "expectancy_trades": 717,
+      "pairs_positive_pct": 50.0,
+      "pair_results": {
+        "ADA/USDT:USDT": {
+          "trades": 39,
+          "profit_abs": -224.37700087000002,
+          "positive": false
+        },
+        "APT/USDT:USDT": {
+          "trades": 60,
+          "profit_abs": -582.42866999,
+          "positive": false
+        },
+        "ARB/USDT:USDT": {
+          "trades": 27,
+          "profit_abs": 82.30654665000002,
+          "positive": true
+        },
+        "AVAX/USDT:USDT": {
+          "trades": 52,
+          "profit_abs": 105.84909759999992,
+          "positive": true
+        },
+        "BNB/USDT:USDT": {
+          "trades": 94,
+          "profit_abs": 393.84754366000016,
+          "positive": true
+        },
+        "BTC/USDT:USDT": {
+          "trades": 52,
+          "profit_abs": 70.11906477999999,
+          "positive": true
+        },
+        "DOT/USDT:USDT": {
+          "trades": 63,
+          "profit_abs": -400.66850046,
+          "positive": false
+        },
+        "ETH/USDT:USDT": {
+          "trades": 42,
+          "profit_abs": 76.69858278000001,
+          "positive": true
+        },
+        "FIL/USDT:USDT": {
+          "trades": 66,
+          "profit_abs": 92.23802775000017,
+          "positive": true
+        },
+        "LINK/USDT:USDT": {
+          "trades": 52,
+          "profit_abs": -137.5452674,
+          "positive": false
+        },
+        "LTC/USDT:USDT": {
+          "trades": 31,
+          "profit_abs": -143.39149253,
+          "positive": false
+        },
+        "NEAR/USDT:USDT": {
+          "trades": 58,
+          "profit_abs": -49.533461749999915,
+          "positive": false
+        },
+        "SOL/USDT:USDT": {
+          "trades": 46,
+          "profit_abs": 460.96755607999995,
+          "positive": true
+        },
+        "XRP/USDT:USDT": {
+          "trades": 35,
+          "profit_abs": -0.3883939500000082,
+          "positive": false
+        }
+      },
+      "detail_ok": true,
+      "detail_used": "5m",
+      "id": "s008",
+      "params": {
+        "can_short": true,
+        "funding_lookback_days": 7,
+        "inverse_vol": true,
+        "selection": 2
+      },
+      "timeframe": "1h",
+      "applied": {
+        "can_short": "class attribute",
+        "funding_lookback_days": "IntParameter",
+        "inverse_vol": "BooleanParameter",
+        "selection": "IntParameter"
+      },
+      "warnings": [],
+      "windows": [],
+      "windows_total": 0,
+      "windows_positive": 0,
+      "windows_positive_pct": null,
+      "survivor": false,
+      "failures": [
+        "drawdown 70.3% > 25%",
+        "profit -25.63% <= 0",
+        "profit factor 0.97 <= 1.0",
+        "pairs positive 50% < 60%"
+      ],
+      "dsr": 0.3460739445465194
+    },
+    {
+      "result_file": "/mnt/filestore/Workspace/freqtrade/user_data/strategy_lab/fundingcarryv2/sieve/results/s009/full/backtest-result-2026-12-11_23-54-29.zip",
+      "profit_total": -0.49780755328000004,
+      "trades": 370,
+      "max_drawdown": 0.5608629416393756,
+      "profit_factor": 0.867686415437081,
+      "sharpe_daily": -0.027125539289469883,
+      "sharpe_annual": -0.5182327004703289,
+      "days": 1823,
+      "skew": 0.7437441831377472,
+      "kurtosis": 15.897824956159244,
+      "funding_fees": 130.2433642821059,
+      "funding_seen": true,
+      "expectancy": -0.00670570400127295,
+      "expectancy_ucb": 0.003608667591524929,
+      "expectancy_trades": 370,
+      "pairs_positive_pct": 35.714285714285715,
+      "pair_results": {
+        "ADA/USDT:USDT": {
+          "trades": 15,
+          "profit_abs": -11.573069340000004,
+          "positive": false
+        },
+        "APT/USDT:USDT": {
+          "trades": 39,
+          "profit_abs": -437.5730115599999,
+          "positive": false
+        },
+        "ARB/USDT:USDT": {
+          "trades": 15,
+          "profit_abs": -1.5703091500000124,
+          "positive": false
+        },
+        "AVAX/USDT:USDT": {
+          "trades": 32,
+          "profit_abs": 107.21305535000002,
+          "positive": true
+        },
+        "BNB/USDT:USDT": {
+          "trades": 68,
+          "profit_abs": 143.90454002999994,
+          "positive": true
+        },
+        "BTC/USDT:USDT": {
+          "trades": 25,
+          "profit_abs": -73.42520078000001,
+          "positive": false
+        },
+        "DOT/USDT:USDT": {
+          "trades": 27,
+          "profit_abs": -172.23463911000005,
+          "positive": false
+        },
+        "ETH/USDT:USDT": {
+          "trades": 11,
+          "profit_abs": -145.90757158999998,
+          "positive": false
+        },
+        "FIL/USDT:USDT": {
+          "trades": 33,
+          "profit_abs": 461.02965981999995,
+          "positive": true
+        },
+        "LINK/USDT:USDT": {
+          "trades": 34,
+          "profit_abs": 26.60985066,
+          "positive": true
+        },
+        "LTC/USDT:USDT": {
+          "trades": 10,
+          "profit_abs": -29.963208220000002,
+          "positive": false
+        },
+        "NEAR/USDT:USDT": {
+          "trades": 28,
+          "profit_abs": -248.68574734999999,
+          "positive": false
+        },
+        "SOL/USDT:USDT": {
+          "trades": 20,
+          "profit_abs": 46.495857460000025,
+          "positive": true
+        },
+        "XRP/USDT:USDT": {
+          "trades": 13,
+          "profit_abs": -162.1277595,
+          "positive": false
+        }
+      },
+      "detail_ok": true,
+      "detail_used": "5m",
+      "id": "s009",
+      "params": {
+        "can_short": true,
+        "funding_lookback_days": 14,
+        "inverse_vol": false,
+        "selection": 1
+      },
+      "timeframe": "1h",
+      "applied": {
+        "can_short": "class attribute",
+        "funding_lookback_days": "IntParameter",
+        "inverse_vol": "BooleanParameter",
+        "selection": "IntParameter"
+      },
+      "warnings": [],
+      "windows": [],
+      "windows_total": 0,
+      "windows_positive": 0,
+      "windows_positive_pct": null,
+      "survivor": false,
+      "failures": [
+        "drawdown 56.1% > 25%",
+        "profit -49.78% <= 0",
+        "profit factor 0.87 <= 1.0",
+        "pairs positive 36% < 60%"
+      ],
+      "dsr": 0.10845503919207156
+    },
+    {
+      "result_file": "/mnt/filestore/Workspace/freqtrade/user_data/strategy_lab/fundingcarryv2/sieve/results/s010/full/backtest-result-2026-12-11_23-57-48.zip",
+      "profit_total": -0.6141272809100002,
+      "trades": 677,
+      "max_drawdown": 0.6734190097146349,
+      "profit_factor": 0.9103301759647607,
+      "sharpe_daily": -0.02414507012285077,
+      "sharpe_annual": -0.46129091699451874,
+      "days": 1823,
+      "skew": 0.787022352798318,
+      "kurtosis": 12.926917022712257,
+      "funding_fees": 167.50436975098827,
+      "funding_seen": true,
+      "expectancy": -0.004736295449355182,
+      "expectancy_ucb": 0.002990566007350178,
+      "expectancy_trades": 677,
+      "pairs_positive_pct": 42.857142857142854,
+      "pair_results": {
+        "ADA/USDT:USDT": {
+          "trades": 28,
+          "profit_abs": 15.341539730000012,
+          "positive": true
+        },
+        "APT/USDT:USDT": {
+          "trades": 59,
+          "profit_abs": -275.22485728000004,
+          "positive": false
+        },
+        "ARB/USDT:USDT": {
+          "trades": 25,
+          "profit_abs": 189.44789680999997,
+          "positive": true
+        },
+        "AVAX/USDT:USDT": {
+          "trades": 55,
+          "profit_abs": 111.22090197000001,
+          "positive": true
+        },
+        "BNB/USDT:USDT": {
+          "trades": 101,
+          "profit_abs": 156.45487585,
+          "positive": true
+        },
+        "BTC/USDT:USDT": {
+          "trades": 52,
+          "profit_abs": -59.510483439999966,
+          "positive": false
+        },
+        "DOT/USDT:USDT": {
+          "trades": 66,
+          "profit_abs": -341.1871273999999,
+          "positive": false
+        },
+        "ETH/USDT:USDT": {
+          "trades": 36,
+          "profit_abs": -125.80680604,
+          "positive": false
+        },
+        "FIL/USDT:USDT": {
+          "trades": 55,
+          "profit_abs": 421.9350010100001,
+          "positive": true
+        },
+        "LINK/USDT:USDT": {
+          "trades": 47,
+          "profit_abs": -112.20413913,
+          "positive": false
+        },
+        "LTC/USDT:USDT": {
+          "trades": 26,
+          "profit_abs": 17.56340397000001,
+          "positive": true
+        },
+        "NEAR/USDT:USDT": {
+          "trades": 53,
+          "profit_abs": -420.94163556999996,
+          "positive": false
+        },
+        "SOL/USDT:USDT": {
+          "trades": 42,
+          "profit_abs": -47.95310546999994,
+          "positive": false
+        },
+        "XRP/USDT:USDT": {
+          "trades": 32,
+          "profit_abs": -143.26274592,
+          "positive": false
+        }
+      },
+      "detail_ok": true,
+      "detail_used": "5m",
+      "id": "s010",
+      "params": {
+        "can_short": true,
+        "funding_lookback_days": 14,
+        "inverse_vol": false,
+        "selection": 2
+      },
+      "timeframe": "1h",
+      "applied": {
+        "can_short": "class attribute",
+        "funding_lookback_days": "IntParameter",
+        "inverse_vol": "BooleanParameter",
+        "selection": "IntParameter"
+      },
+      "warnings": [],
+      "windows": [],
+      "windows_total": 0,
+      "windows_positive": 0,
+      "windows_positive_pct": null,
+      "survivor": false,
+      "failures": [
+        "drawdown 67.3% > 25%",
+        "profit -61.41% <= 0",
+        "profit factor 0.91 <= 1.0",
+        "pairs positive 43% < 60%"
+      ],
+      "dsr": 0.1334610459208877
+    },
+    {
+      "result_file": "/mnt/filestore/Workspace/freqtrade/user_data/strategy_lab/fundingcarryv2/sieve/results/s011/full/backtest-result-2026-12-11_23-59-39.zip",
+      "profit_total": -0.7758770450799998,
+      "trades": 361,
+      "max_drawdown": 0.8162809083187839,
+      "profit_factor": 0.8520250180036805,
+      "sharpe_daily": -0.02998838971443189,
+      "sharpe_annual": -0.5729273810419564,
+      "days": 1823,
+      "skew": 0.6835723557965389,
+      "kurtosis": 16.87643985964115,
+      "funding_fees": 177.532215269533,
+      "funding_seen": true,
+      "expectancy": -0.007560694749794667,
+      "expectancy_ucb": 0.0029202606605305183,
+      "expectancy_trades": 361,
+      "pairs_positive_pct": 42.857142857142854,
+      "pair_results": {
+        "ADA/USDT:USDT": {
+          "trades": 15,
+          "profit_abs": -13.42951799,
+          "positive": false
+        },
+        "APT/USDT:USDT": {
+          "trades": 37,
+          "profit_abs": -695.8407386100002,
+          "positive": false
+        },
+        "ARB/USDT:USDT": {
+          "trades": 13,
+          "profit_abs": 23.162697519999995,
+          "positive": true
+        },
+        "AVAX/USDT:USDT": {
+          "trades": 32,
+          "profit_abs": 77.48491459,
+          "positive": true
+        },
+        "BNB/USDT:USDT": {
+          "trades": 68,
+          "profit_abs": 207.84234045999992,
+          "positive": true
+        },
+        "BTC/USDT:USDT": {
+          "trades": 23,
+          "profit_abs": -149.17190426999997,
+          "positive": false
+        },
+        "DOT/USDT:USDT": {
+          "trades": 27,
+          "profit_abs": -245.13345355,
+          "positive": false
+        },
+        "ETH/USDT:USDT": {
+          "trades": 11,
+          "profit_abs": -220.22521348000004,
+          "positive": false
+        },
+        "FIL/USDT:USDT": {
+          "trades": 32,
+          "profit_abs": 613.51635717,
+          "positive": true
+        },
+        "LINK/USDT:USDT": {
+          "trades": 34,
+          "profit_abs": 33.032435559999996,
+          "positive": true
+        },
+        "LTC/USDT:USDT": {
+          "trades": 8,
+          "profit_abs": -41.7063917,
+          "positive": false
+        },
+        "NEAR/USDT:USDT": {
+          "trades": 28,
+          "profit_abs": -327.99220232999994,
+          "positive": false
+        },
+        "SOL/USDT:USDT": {
+          "trades": 20,
+          "profit_abs": 122.56388142000004,
+          "positive": true
+        },
+        "XRP/USDT:USDT": {
+          "trades": 13,
+          "profit_abs": -159.98024987000002,
+          "positive": false
+        }
+      },
+      "detail_ok": true,
+      "detail_used": "5m",
+      "id": "s011",
+      "params": {
+        "can_short": true,
+        "funding_lookback_days": 14,
+        "inverse_vol": true,
+        "selection": 1
+      },
+      "timeframe": "1h",
+      "applied": {
+        "can_short": "class attribute",
+        "funding_lookback_days": "IntParameter",
+        "inverse_vol": "BooleanParameter",
+        "selection": "IntParameter"
+      },
+      "warnings": [],
+      "windows": [],
+      "windows_total": 0,
+      "windows_positive": 0,
+      "windows_positive_pct": null,
+      "survivor": false,
+      "failures": [
+        "drawdown 81.6% > 25%",
+        "profit -77.59% <= 0",
+        "profit factor 0.85 <= 1.0",
+        "pairs positive 43% < 60%"
+      ],
+      "dsr": 0.08773326306917245
+    },
+    {
+      "result_file": "/mnt/filestore/Workspace/freqtrade/user_data/strategy_lab/fundingcarryv2/sieve/results/s012/full/backtest-result-2026-12-12_00-02-22.zip",
+      "profit_total": -0.43008337552,
+      "trades": 547,
+      "max_drawdown": 0.7165715078618967,
+      "profit_factor": 0.9437104637321393,
+      "sharpe_daily": -0.013271271344702056,
+      "sharpe_annual": -0.2535472830326113,
+      "days": 1823,
+      "skew": 0.5791616095011909,
+      "kurtosis": 13.046167357511862,
+      "funding_fees": 209.94353686719418,
+      "funding_seen": true,
+      "expectancy": -0.0025077190695866032,
+      "expectancy_ucb": 0.006141499675490133,
+      "expectancy_trades": 547,
+      "pairs_positive_pct": 28.571428571428573,
+      "pair_results": {
+        "ADA/USDT:USDT": {
+          "trades": 28,
+          "profit_abs": -20.21094541,
+          "positive": false
+        },
+        "APT/USDT:USDT": {
+          "trades": 59,
+          "profit_abs": -409.72146368,
+          "positive": false
+        },
+        "ARB/USDT:USDT": {
+          "trades": 23,
+          "profit_abs": 364.32012233,
+          "positive": true
+        },
+        "AVAX/USDT:USDT": {
+          "trades": 54,
+          "profit_abs": 9.376828120000043,
+          "positive": true
+        },
+        "BNB/USDT:USDT": {
+          "trades": 90,
+          "profit_abs": 217.21092123,
+          "positive": true
+        },
+        "BTC/USDT:USDT": {
+          "trades": 44,
+          "profit_abs": -30.36012141000007,
+          "positive": false
+        },
+        "DOT/USDT:USDT": {
+          "trades": 54,
+          "profit_abs": -164.41924142,
+          "positive": false
+        },
+        "ETH/USDT:USDT": {
+          "trades": 29,
+          "profit_abs": -283.75770343999994,
+          "positive": false
+        },
+        "FIL/USDT:USDT": {
+          "trades": 40,
+          "profit_abs": 822.7035474700001,
+          "positive": true
+        },
+        "LINK/USDT:USDT": {
+          "trades": 33,
+          "profit_abs": -24.681783600000017,
+          "positive": false
+        },
+        "LTC/USDT:USDT": {
+          "trades": 21,
+          "profit_abs": -167.59373361000002,
+          "positive": false
+        },
+        "NEAR/USDT:USDT": {
+          "trades": 29,
+          "profit_abs": -572.63212113,
+          "positive": false
+        },
+        "SOL/USDT:USDT": {
+          "trades": 26,
+          "profit_abs": -3.214614820000012,
+          "positive": false
+        },
+        "XRP/USDT:USDT": {
+          "trades": 17,
+          "profit_abs": -167.10306615,
+          "positive": false
+        }
+      },
+      "detail_ok": true,
+      "detail_used": "5m",
+      "id": "s012",
+      "params": {
+        "can_short": true,
+        "funding_lookback_days": 14,
+        "inverse_vol": true,
+        "selection": 2
+      },
+      "timeframe": "1h",
+      "applied": {
+        "can_short": "class attribute",
+        "funding_lookback_days": "IntParameter",
+        "inverse_vol": "BooleanParameter",
+        "selection": "IntParameter"
+      },
+      "warnings": [],
+      "windows": [],
+      "windows_total": 0,
+      "windows_positive": 0,
+      "windows_positive_pct": null,
+      "survivor": false,
+      "failures": [
+        "drawdown 71.7% > 25%",
+        "profit -43.01% <= 0",
+        "profit factor 0.94 <= 1.0",
+        "pairs positive 29% < 60%"
+      ],
+      "dsr": 0.2562979331747669
+    }
+  ],
+  "survivors": [],
+  "best": {
+    "id": "s001",
+    "params": {
+      "can_short": true,
+      "funding_lookback_days": 3,
+      "inverse_vol": false,
+      "selection": 1
+    },
+    "profit_total": 0.4822400701000001,
+    "trades": 420,
+    "expectancy": 0.0058916847663124244,
+    "expectancy_ucb": 0.015347627094595797,
+    "dsr": 0.8502888284307673
+  },
+  "best_ucb": 0.015347627094595797,
+  "best_dsr": 0.8502888284307673,
+  "max_profit": {
+    "id": "s004",
+    "profit_total": 0.6519368333000001,
+    "trades": 794
+  },
+  "regime_breakdown": {},
+  "verdict_hint": "insufficient_evidence",
+  "certainty_hint": "insufficient_evidence",
+  "reason": "No combination passed every filter, but the best combination's UCB 0.015347627094595797 or DSR 0.8502888284307673 is not low enough to prove the edge absent. Hold.",
+  "trials_file": "user_data/strategy_lab/fundingcarryv2/trials.json"
+}

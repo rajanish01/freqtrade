@@ -1,0 +1,33 @@
+{
+  "thesis_id": "thesis-20261212-funding-carry-v2",
+  "name": "FundingCarryV2",
+  "verdict": "kill",
+  "certainty": "failed_validation",
+  "scope": {
+    "space": "funding_lookback_days [3, 7, 14] x selection [1-vs-1, 2-vs-2] x stake weighting [inverse_vol, equal] = 12 combinations, can_short fixed true; 1h strategy, 5m detail, weekly Monday rebalance, 1x isolated, 0.1% base fee + 0.05% slippage (stress 0.25%), funding included; kill criteria: 50 trades, 25% max DD, 60% pairs positive, 60% windows positive",
+    "windows": "research 2021-01-01..2025-12-31; validation 2026-01-01..2026-06-30 (single use, both pre-registered nodes run exactly once); locked 2027-Q1 declared but never opened (a kill never consumes it)",
+    "pairs": ["ADA/USDT:USDT", "APT/USDT:USDT", "ARB/USDT:USDT", "AVAX/USDT:USDT", "BNB/USDT:USDT", "BTC/USDT:USDT", "DOT/USDT:USDT", "ETH/USDT:USDT", "FIL/USDT:USDT", "LINK/USDT:USDT", "LTC/USDT:USDT", "NEAR/USDT:USDT", "SOL/USDT:USDT", "XRP/USDT:USDT"],
+    "benchmark_family": "market_neutral"
+  },
+  "evidence": {
+    "falsification": "user_data/strategy_lab/fundingcarryv2/falsification.json (0/12 survivors at 0.25% stress costs; the 3d corner positive +48.2%/+63.9% but every combination failed the declared 60% pairs-positive criterion; verdict hint insufficient_evidence, not a kill)",
+    "validation": "user_data/strategy_lab/fundingcarryv2/scorecards/v001.json, v002.json (both pre-registered nodes, run once each on 2026-01-01..2026-06-30)",
+    "scorecard": "user_data/strategy_lab/fundingcarryv2/scorecards/v001.json",
+    "scorecards": ["user_data/strategy_lab/fundingcarryv2/scorecards/n001.json (research, 11.0)", "user_data/strategy_lab/fundingcarryv2/scorecards/n002.json (research, 11.0)", "user_data/strategy_lab/fundingcarryv2/scorecards/v001.json (validation, 4.0)", "user_data/strategy_lab/fundingcarryv2/scorecards/v002.json (validation, 4.0)"],
+    "trials": 16,
+    "dsr": 0.009,
+    "benchmark": "user_data/strategy_lab/fundingcarryv2/benchmark-validation.json (BTC -33.2%, Calmar -0.82 on 2026-H1); research benchmark: user_data/strategy_lab/fundingcarryv2/benchmark.json (BTC +201.9%, Calmar 2.61 on 2021-2025)",
+    "stability": "user_data/strategy_lab/fundingcarryv2/stability.json (4/5 windows positive 80%, fee2x ok, correlation 0.798 < 0.80 with 14 pairs)",
+    "funding": 17.41,
+    "validation_numbers": {
+      "v001_3d_inverse_vol_1v1": "-30.96% return, 32.44% max drawdown, 43 trades, PF 0.461, funding rebate +17.41",
+      "v002_3d_equal_1v1": "-20.73% return, 21.86% max drawdown, 43 trades, PF 0.461, funding rebate +11.65"
+    }
+  },
+  "reason": "The research window told a good story that 2026 did not repeat. On 2021-2025 at base fee the construction returned +102.9% (n001) / +75.5% (n002) with DD 14.6%/10.6%, a positive funding rebate (+184.5/+135.4), 4/5 walk-forward windows positive, and correlation 0.798 below the 0.80 gate - the wider 14-pair universe did fix the blocker that shelved the 5-pair ancestor. Falsification at 0.25% stress costs found the 3-day lookback corner positive (+48.2% equal / +63.9% inverse-vol, PF 1.12-1.14) but no combination passed the declared 60% pairs-positive criterion, which was a hold, not a kill. The single-use validation window then failed for BOTH pre-registered nodes on genuinely unseen 2026-H1 data, a deep bear half-year (BTC -33.2%): v001 -30.96% return / 32.4% DD / PF 0.461 and v002 -20.73% / 21.9% / PF 0.461, 43 trades each (below the 50-trade floor). The funding rebate stayed positive in validation (+17.41/+11.65) so the carry collection itself still worked, but the price legs dominated: with funding inverted and crowded shorts (negative funding) selected as the long leg, the book systematically bought falling knives and shorted resilient pairs in a trending crash - the mean-reversion premise behind crowded-funding selection failed in 2026, exactly the regime where it had never been tested. Per scoring.md the outcome mapping is unambiguous: expectancy <= 0, profit factor < 1 and the selection gate failed, so this is a kill with certainty failed_validation. No tuning, no variants, no resurrection.",
+  "next_action": "Stop. Do not reopen thesis-20261212-funding-carry-v2 or reuse its validation/locked windows. The structurally interesting continuation is a new thesis ID testing the SAME mechanism under the failure mode found here - a directional/regime overlay or momentum-aware leg selection instead of pure cross-sectional funding rank - with materially new evidence and fresh windows. The locked 2027-Q1 window remains unopened and available to that future thesis.",
+  "skill_version": "2.4.0",
+  "scoring_version": "2.1.0",
+  "date": "2026-12-12",
+  "agent": "strategy-lab"
+}
